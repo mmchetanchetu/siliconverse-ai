@@ -1,0 +1,22 @@
+# SiliconVerse AI — Local Development (PostgreSQL only)
+# Groq/Hugging Face APIs are used for AI (no Ollama needed)
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: siliconverse-db
+    environment:
+      POSTGRES_USER: siliconverse
+      POSTGRES_PASSWORD: siliconverse
+      POSTGRES_DB: siliconverse
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U siliconverse -d siliconverse"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
