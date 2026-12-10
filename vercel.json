@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "package.json", "use": "@vercel/nextjs-build" }
+  ],
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/api/$1" },
+    { "src": "/(.*)", "dest": "/" }
+  ],
+  "env": {
+    "DATABASE_URL": "@database_url",
+    "NEXTAUTH_URL": "@nextauth_url",
+    "NEXTAUTH_SECRET": "@nextauth_secret",
+    "GROQ_API_KEY": "@groq_api_key",
+    "HF_API_KEY": "@hf_api_key"
+  }
+}

@@ -1,0 +1,317 @@
+// SiliconVerse AI — Prisma Schema (Free Stack)
+// Run: npx prisma db push && npx prisma generate
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Profile {
+  id                String    @id @default(cuid())
+  email             String?   @unique
+  name              String?
+  image             String?
+  domain            String?
+  experienceLevel   String?
+  careerGoals       String[]
+  subscriptionTier  String    @default("free")
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  accounts          Account[]
+  sessions          Session[]
+  roadmaps          Roadmap[]
+  interviews        Interview[]
+  userProgress      UserProgress[]
+  skillScores       SkillScore[]
+  communityPosts    CommunityPost[]
+  userBadges        UserBadge[]
+  certifications    Certification[]
+  resumes           Resume[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Domain {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  color       String?
+  icon        String?
+  parentId    String?
+  parent      Domain?  @relation("DomainHierarchy", fields: [parentId], references: [id])
+  children    Domain[] @relation("DomainHierarchy")
+  topics      Topic[]
+  contents    LearningContent[]
+  roadmaps    Roadmap[]
+  skillScores SkillScore[]
+}
+
+model Topic {
+  id            String      @id @default(cuid())
+  domainId      String
+  domain        Domain      @relation(fields: [domainId], references: [id])
+  name          String
+  slug          String
+  description   String?
+  difficulty    String?
+  prerequisiteIds String[]
+  contents      LearningContent[]
+  roadmapNodes  RoadmapNode[]
+}
+
+model LearningContent {
+  id             String   @id @default(cuid())
+  topicId        String
+  topic          Topic    @relation(fields: [topicId], references: [id])
+  title          String
+  slug           String
+  contentType    String
+  body           String
+  explanationLevel String
+  keyConcepts    String[]
+  aiGenerated    Boolean  @default(true)
+  sourceRefs     String[]
+  viewsCount     Int      @default(0)
+  rating         Float    @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Concept {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  domainId    String?
+  domain      Domain?  @relation(fields: [domainId], references: [id])
+  embedding   Float[]
+  createdAt   DateTime @default(now())
+}
+
+model ConceptRelationship {
+  id               String   @id @default(cuid())
+  sourceConceptId  String
+  targetConceptId  String
+  relationshipType String
+  weight           Float    @default(1.0)
+  createdAt        DateTime @default(now())
+}
+
+model Roadmap {
+  id           String      @id @default(cuid())
+  userId       String
+  user         Profile     @relation(fields: [userId], references: [id])
+  title        String
+  domainId     String?
+  domain       Domain?     @relation(fields: [domainId], references: [id])
+  experienceLevel String?
+  careerGoal   String?
+  status       String      @default("active")
+  aiGenerated  Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  nodes        RoadmapNode[]
+}
+
+model RoadmapNode {
+  id           String   @id @default(cuid())
+  roadmapId    String
+  roadmap      Roadmap  @relation(fields: [roadmapId], references: [id])
+  topicId      String?
+  topic        Topic?   @relation(fields: [topicId], references: [id])
+  orderIndex   Int
+  status       String   @default("pending")
+  completedAt  DateTime?
+  createdAt    DateTime @default(now())
+}
+
+model Interview {
+  id              String   @id @default(cuid())
+  userId          String
+  user            Profile  @relation(fields: [userId], references: [id])
+  domainId        String?
+  domain          Domain?  @relation(fields: [domainId], references: [id])
+  experienceLevel String?
+  company         String?
+  interviewType   String?
+  status          String   @default("in_progress")
+  totalScore      Float?
+  technicalAccuracy Float?
+  completeness    Float?
+  confidence      Float?
+  communication   Float?
+  startedAt       DateTime @default(now())
+  completedAt     DateTime?
+  questions       InterviewQuestion[]
+}
+
+model InterviewQuestion {
+  id             String   @id @default(cuid())
+  interviewId    String
+  interview      Interview @relation(fields: [interviewId], references: [id])
+  questionText   String
+  questionType   String
+  difficulty     String?
+  options        Json?
+  correctAnswer  String?
+  userAnswer     String?
+  aiAnalysis     Json?
+  score          Float?
+  missingPoints  String[]
+  suggestions    String[]
+  audioUrl       String?
+  audioDuration  Int?
+  transcript     String?
+  orderIndex     Int
+  createdAt      DateTime @default(now())
+}
+
+model QuestionBank {
+  id              String   @id @default(cuid())
+  domainId        String?
+  domain          Domain?  @relation(fields: [domainId], references: [id])
+  topicId         String?
+  topic           Topic?   @relation(fields: [topicId], references: [id])
+  questionText    String
+  questionType    String
+  difficulty      String?
+  experienceLevel String?
+  options         Json?
+  correctAnswer   String?
+  explanation     String?
+  aiGenerated     Boolean  @default(true)
+  companyTag      String?
+  usageCount      Int      @default(0)
+  successRate     Float?
+  createdAt       DateTime @default(now())
+}
+
+model UserProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  user        Profile  @relation(fields: [userId], references: [id])
+  topicId     String?
+  topic       Topic?   @relation(fields: [topicId], references: [id])
+  contentId   String?
+  content     LearningContent? @relation(fields: [contentId], references: [id])
+  status      String?
+  score       Float?
+  timeSpent   Int?
+  lastAccessed DateTime @default(now())
+  createdAt   DateTime @default(now())
+}
+
+model SkillScore {
+  id        String   @id @default(cuid())
+  userId    String
+  user      Profile  @relation(fields: [userId], references: [id])
+  domainId  String?
+  domain    Domain?  @relation(fields: [domainId], references: [id])
+  topicId   String?
+  topic     Topic?   @relation(fields: [topicId], references: [id])
+  score     Float
+  updatedAt DateTime @updatedAt
+}
+
+model CommunityPost {
+  id          String   @id @default(cuid())
+  userId      String
+  user        Profile  @relation(fields: [userId], references: [id])
+  title       String
+  body        String?
+  postType    String
+  domainId    String?
+  domain      Domain?  @relation(fields: [domainId], references: [id])
+  reputationScore Int   @default(0)
+  commentCount Int     @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Badge {
+  id        String   @id @default(cuid())
+  name      String
+  description String?
+  icon      String?
+  criteria  Json?
+  userBadges UserBadge[]
+}
+
+model UserBadge {
+  id        String   @id @default(cuid())
+  userId    String
+  user      Profile  @relation(fields: [userId], references: [id])
+  badgeId   String
+  badge     Badge    @relation(fields: [badgeId], references: [id])
+  earnedAt  DateTime @default(now())
+}
+
+model Certification {
+  id              String   @id @default(cuid())
+  userId          String
+  user            Profile  @relation(fields: [userId], references: [id])
+  domainId        String?
+  domain          Domain?  @relation(fields: [domainId], references: [id])
+  certificationType String
+  certificateUrl  String?
+  issuedAt        DateTime @default(now())
+  validUntil      DateTime?
+}
+
+model Resume {
+  id                String   @id @default(cuid())
+  userId            String
+  user              Profile  @relation(fields: [userId], references: [id])
+  fileUrl           String?
+  atsScore          Float?
+  skillGapAnalysis  Json?
+  readinessScore    Float?
+  createdAt         DateTime @default(now())
+}
+
+model SearchQuery {
+  id            String   @id @default(cuid())
+  query         String
+  userId        String?
+  resultsCount  Int?
+  clickedResult String?
+  createdAt     DateTime @default(now())
+}
+
+model ContentGap {
+  id           String   @id @default(cuid())
+  topic        String
+  domainId     String?
+  domain       Domain?  @relation(fields: [domainId], references: [id])
+  gapScore     Float
+  aiSuggestion String?
+  status       String   @default("open")
+  createdAt    DateTime @default(now())
+}
