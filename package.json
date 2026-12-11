@@ -2,6 +2,7 @@
   "name": "siliconverse-ai-free",
   "version": "1.0.0",
   "private": true,
+  "description": "World-Class VLSI Learning & Interview Platform — 100% Free Stack",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
