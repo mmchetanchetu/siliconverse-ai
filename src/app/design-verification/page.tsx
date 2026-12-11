@@ -1,18 +1,23 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Code2, Play, FileCode, Terminal, GraduationCap, Bug, AlertTriangle } from 'lucide-react';
-import { VERILOG_EXAMPLES, UVM_EXAMPLES, UART_EXAMPLES } from '@/lib/dv-examples';
+import {
+  Code2, Play, GraduationCap, Target, TrendingUp, AlertTriangle,
+  Code, FileCode, Terminal, Laptop, Chip, Mic, Award, CheckCircle,
+} from 'lucide-react';
+import {
+  COMPANY_DV_PROFILES,
+  DV_ROADMAPS,
+  DV_INTERVIEW_TOPICS,
+  DV_TRICK_QUESTIONS,
+  DV_PROJECTS,
+  COMPANY_COMPARISON,
+} from '@/lib/dv-domain';
 
 export default function DesignVerificationPage() {
-  const [selectedExample, setSelectedExample] = useState<string | null>('verilog-combinational');
-  const [tab, setTab] = useState<'verilog' | 'uvm' | 'project'>('verilog');
-
-  const verilogExamples = VERILOG_EXAMPLES as any[];
-  const uvmExamples = UVM_EXAMPLES as any[];
-  const uartExample = UART_EXAMPLES as any;
+  const [activeTab, setActiveTab] = useState<'overview' | 'companies' | 'roadmap' | 'interview-prep' | 'projects'>('overview');
 
   return (
     <div className="min-h-screen bg-navy-900 text-white">
@@ -21,255 +26,240 @@ export default function DesignVerificationPage() {
 
       <div className="lg:pl-64 pt-6 pb-12 px-6">
         <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-            <div>
-              <h1 className="text-3xl font-bold mb-2">Design Verification</h2>
-              <p className="text-gray-400">
-                Learn Design Verification with SystemVerilog, UVM, assertions, and coverage.
-                Hands-on code examples and interview preparation.
-              </p>
+          {/* Header */}
+          <div className="mb-8">
+            <div className="flex items-center gap-2 mb-2">
+              <Chip className="w-6 h-5 text-blue-400" />
+              <h1 className="text-3xl font-bold text-white">Design Verification</h2>
             </div>
-            <div className="flex gap-2">
+            <p className="text-gray-400">
+              Master Design Verification with SystemVerilog, UVM, assertions, coverage,
+              and formal verification. Company-specific interview prep for NVIDIA, Intel,
+              AMD, Qualcomm, Apple, Broadcom, MediaTek, Synopsys, and Cadence.
+            </p>
+          </div>
+
+          {/* Tab Navigation */}
+          <div className="flex gap-2 mb-8">
+            {[
+              { id: 'overview', label: 'Overview' },
+              { id: 'companies', label: 'Company Prep' },
+              { id: 'roadmap', label: 'Roadmap' },
+              { id: 'interview-prep', label: 'Interview Prep' },
+              { id: 'projects', label: 'Projects' },
+            ].map((tab) => (
               <button
-                onClick={() => setTab('verilog')}
-                className={`px-4 py-2 rounded-lg font-medium transition-all ${
-                  tab === 'verilog' ? 'bg-blue-500 text-navy-900' : 'bg-white/10 text-gray-400 hover:bg-white/5'
-                }`}
-              >
-                RTL Design
-              </button>
-              <button
-                onClick={() => setTab('uvm')}
-                className={`px-4 py-2 rounded-lg font-medium transition-all ${
-                  tab === 'uvm' ? 'bg-blue-500 text-navy-900' : 'bg-white/10 text-gray-400 hover:bg-white/5'
-                }`}
-              >
-                UVM Verification
-              </button>
-              <button
-                onClick={() => setTab('project')}
-                className="px-4 py-2 rounded-lg font-medium bg-gradient-electric text-navy-900"
-              >
-                Complete Project
-              </button>
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                  activeTab === tab.id
+                    ? 'bg-blue-500 text-navy-900'
+                    : 'bg-white/10 text-gray-400 hover:bg-white/5 hover:border-white/20 border border-transparent'
+                  } border`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* Sidebar - Topic List */}
-            <div className="lg:col-span-4 space-y-4">
+          {/* Overview Tab */}
+          {activeTab === 'overview' && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* UVM Overview */}
               <GlassCard className="p-6">
-                <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
-                  <GraduationCap className="w-5 h-5 text-blue-400" />
-                  Learning Modules
-                </h3>
-                <div className="space-y-2">
-                  {tab === 'verilog' && verilogExamples.map((ex) => (
-                    <div
-                      key={ex.id}
-                      onClick={() => setSelectedExample(ex.id)}
-                      className={`flex items-center gap-3 p-3 rounded-lg transition-all cursor-pointer ${
-                        selectedExample === ex.id
-                          ? 'bg-blue-500/20 border-blue-500 text-blue-400'
-                          : 'bg-white/5 border-white/10 hover:bg-white/5 hover:border-white/20'
-                      }`}
-                    >
-                      <Code2 className="w-4 h-4 text-gray-400" />
-                      <span className="text-sm font-medium">{ex.title}</span>
-                      <span className="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-blue-400 border border-blue-500/20">
-                        {ex.difficulty}
-                      </span>
-                    </div>
-                  ))}
-                  {tab === 'uvm' && uvmExamples.map((ex) => (
-                    <div
-                      key={ex.id}
-                      onClick={() => setSelectedExample(ex.id)}
-                      className={`flex items-center gap-3 p-3 rounded-lg transition-all cursor-pointer ${
-                        selectedExample === ex.id
-                          ? 'bg-blue-500/20 border-blue-500 text-blue-400'
-                          : 'bg-white/5 border-white/10 hover:bg-white/5 hover:border-white/20'
-                      }`}
-                    >
-                      <Play className="w-4 h-4 text-gray-400" />
-                      <span className="text-sm font-medium">{ex.title}</span>
-                      <span className="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-blue-400 border border-blue-500/20">
-                        {ex.difficulty}
-                      </span>
-                    </div>
-                  ))}
-                  {tab === 'project' && (
-                    <div className="flex items-center gap-3 p-3 rounded-lg border border-white/10 bg-blue-500/20 text-blue-400 cursor-pointer">
-                      <Terminal className="w-4 h-4" />
-                      <span className="text-sm font-medium">UART Transmitter + UVM Testbench</span>
-                    </div>
-                  )}
+                <div className="flex items-start gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400">
+                    <Code2 className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-bold text-white mb-1">UVM (Universal Verification Methodology)</h3>
                 </div>
+                <p className="text-sm text-gray-400 mb-4">
+                  Industry-standard verification methodology for SystemVerilog. Learn UVM phases,
+                  components, sequences, drivers, monitors, and scoreboards.
+                </p>
+                <ul className="space-y-2 text-sm text-gray-300">
+                  <li>UVM Phases</li>
+                  <li>UVM Sequencer & Driver</li>
+                  <li>UVM Monitor & Scoreboard</li>
+                  <li>UVM Register Model (RAL)</li>
+                  <li>UVM Factory & Factory Override</li>
+                </ul>
+              </GlassCard>
+
+              {/* Assertions */}
+              <GlassCard className="p-6">
+                <div className="flex items-start gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center text-green-400">
+                    <AlertTriangle className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-bold text-white mb-1">SystemVerilog Assertions (SVA)</h3>
+                </div>
+                <p className="text-sm text-gray-400 mb-4">
+                  Formal property verification for RTL. Catch bugs early with assertions
+                  that check design behavior during simulation.
+                </p>
+                <ul className="space-y-2 text-sm text-gray-300">
+                  <li>Immediate & Concurrent Assertions</li>
+                  <li>Implication Operators</li>
+                  <li>Clocking Events</li>
+                  <li>Covergroups & Functional Coverage</li>
+                </ul>
+              </GlassCard>
+
+              {/* Coverage */}
+              <GlassCard className="p-6">
+                <div className="flex items-start gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-400">
+                    <Target className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-bold text-white mb-1">Functional Coverage</h3>
+                </div>
+                <p className="text-sm text-gray-400 mb-4">
+                  Measure how thoroughly your design has been tested. Track coverage closure
+                  and identify untested scenarios.
+                </p>
+                <ul className="space-y-2 text-sm text-gray-300">
+                  <li>Code Coverage</li>
+                  <li>Functional Coverage</li>
+                  <li>Covergroups & Coverpoints</li>
+                  <li>Cross Coverage</li>
+                </ul>
               </GlassCard>
             </div>
+          )}
 
-            {/* Main Content */}
-            <div className="lg:col-span-8 space-y-6">
-              {/* Selected Content */}
-              <div className="bg-navy-800/50 border border-white/10 rounded-xl p-0 overflow-hidden">
-                {/* Header */}
-                <div className="p-6 border-b border-white/10 flex items-center justify-between">
-                  <div>
-                    <h2 className="text-2xl font-bold text-white mb-1">
-                      {selectedExample ? 
-                        (tab === 'verilog' ? verilogExamples.find(e => e.id === selectedExample)?.title : 
-                         tab === 'uvm' ? uvmExamples.find(e => e.id === selectedExample)?.title : 
-                         'UART Transmitter + UVM Testbench')
-                      : 'Select a topic'
-                    }</h2>
-                    <p className="text-sm text-gray-400">
-                      {selectedExample ?
-                        (tab === 'verilog' ? verilogExamples.find(e => e.id === selectedExample)?.explanation :
-                         tab === 'uvm' ? uvmExamples.find(e => e.id === selectedExample)?.explanation :
-                         'Complete UART transmitter with UVM verification testbench')
-                        : 'Select a topic from the left to view code and explanations'
-                      }
-                    </p>
+          {/* Companies Tab */}
+          {activeTab === 'companies' && (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {Object.entries(COMPANY_DV_PROFILES).map(([key, company]) => (
+                <GlassCard key={key} className="p-6 hover:border-blue-500/50 transition-all cursor-pointer group">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex-1">
+                      <h3 className="font-bold text-xl text-white mb-1">{company.name}</h3>
+                      <span className="text-xs font-bold text-blue-400 uppercase tracking-wider">{company.focus.split(',')[0]}</span>
+                    </div>
+                    <div className="text-xs font-bold text-navy-900 bg-white/20 px-2 py-1 rounded">{company.difficulty || 'Intermediate'}</div>
                   </div>
-                  <div className="flex gap-2">
-                    <button className="px-3 py-1 rounded bg-white/10 text-white text-xs border border-white/20 hover:bg-white/20">
-                      Copy Code
-                    </button>
-                    <button className="px-3 py-1 rounded bg-white/10 text-white text-xs border border-white/20 hover:bg-white/20">
-                      Download
-                    </button>
-                  </div>
-                </div>
-
-                {/* Code Editor */}
-                <div className="bg-black p-6 overflow-auto">
-                  <pre className="text-sm font-mono text-green-400 leading-relaxed">
-                    {selectedExample ?
-                      (tab === 'verilog' ? verilogExamples.find(e => e.id === selectedExample)?.code :
-                         tab === 'uvm' ? uvmExamples.find(e => e.id === selectedExample)?.code :
-                         UART_EXAMPLES.design.code)
-                      : '// Select a topic to see code'
-                    }
-                  </pre>
-                </div>
-
-                {/* Explanation */}
-                <div className="p-6">
-                  <h3 className="text-lg font-bold text-white mb-3">Key Concepts</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedExample ?
-                      (tab === 'verilog' ? verilogExamples.find(e => e.id === selectedExample)?.keyConcepts :
-                         tab === 'uvm' ? uvmExamples.find(e => e.id === selectedExample)?.keyConcepts :
-                         UART_EXAMPLES.design.keyConcepts)
-                      : []
-                    }.map((concept: string) => (
-                      <span key={concept} className="px-2 py-1 rounded bg-white/10 text-blue-400 border border-blue-500/20 text-xs">
-                        {concept}
+                  <p className="text-sm text-gray-400 mb-3">{company.focus}</p>
+                  <div className="space-y-2 mb-4">
+                    {company.keySkills.slice(0, 4).map((skill) => (
+                      <span key={skill} className="px-2 py-1 rounded bg-white/10 text-blue-400 text-xs border border-blue-500/20">
+                        {skill}
                       </span>
                     ))}
                   </div>
-
-                  <div className="mt-6">
-                    <h3 className="text-lg font-bold text-white mb-3">Real World Application</h3>
-                    <p className="text-gray-300">
-                      {selectedExample ?
-                        (tab === 'verilog' ? verilogExamples.find(e => e.id === selectedExample)?.realWorldUse :
-                         tab === 'uvm' ? uvmExamples.find(e => e.id === selectedExample)?.realWorldUse :
-                         UART_EXAMPLES.design.realWorldUse)
-                        : ''
-                      }
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* UART Project Preview */}
-              {tab === 'project' && (
-                <GlassCard className="p-6">
-                  <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
-                    <Terminal className="w-5 h-5 text-green-400" />
-                    Complete UART Transmitter Project
-                  </h3>
-                  <p className="text-gray-400 mb-6">
-                    Complete UART transmitter with SystemVerilog testbench and UVM verification environment.
-                    Includes baud rate generator, state machine, shift register, and full UVM testbench.
-                  </p>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                    <GlassCard className="p-4">
-                      <h4 className="font-bold text-white mb-2">RTL Design</h4>
-                      <div className="text-sm text-gray-300 mb-4">
-                        UART transmitter with:
-                        <ul className="text-sm text-gray-400 ml-4 list-disc space-y-1">
-                          <li>Baud rate generator</li>
-                          <li>FSM control</li>
-                          <li>Shift register</li>
-                          <li>Start/stop bits</li>
-                        </ul>
-                      </div>
-                      <pre className="text-xs font-mono text-green-400 overflow-auto">
-`module uart_tx #(
-  parameter DATA_WIDTH = 8,
-  parameter BAUD_DIVISOR = 104
-) (
-  input  wire clk,
-  input  wire rst_n,
-  input  wire tx_start,
-  input  wire [DATA_WIDTH-1:0] tx_data,
-  output reg  tx_line,
-  output reg  tx_busy
-);
-// 2-state FSM: IDLE, TRANSMIT
-// Baud rate counter for timing
-// Shift register for data output
-endmodule`
-                      </pre>
-                    </GlassCard>
-                    <GlassCard className="p-4">
-                      <h4 className="font-bold text-white mb-2">UVM Testbench</h4>
-                      <div className="text-sm text-gray-300 mb-4">
-                        Complete UVM environment:
-                        <ul className="text-sm text-gray-400 ml-4 list-disc space-y-1">
-                          <li>UVM sequence for random data</li>
-                          <li>Driver to drive DUT signals</li>
-                          <li>Monitor to observe DUT outputs</li>
-                          <li>Scoreboard to verify correctness</li>
-                        </ul>
-                      </div>
-                      <pre className="text-xs font-mono text-green-400 overflow-auto">
-`class uart_tx_sequence extends uvm_sequence #(uart_packet);
-  `uvm_object_utils(uart_tx_sequence)
-  virtual task body();
-    for (int i = 0; i < 20; i++) begin
-      pkt = uart_packet::type_id::create("pkt");
-      start_item(pkt);
-      assert(pkt.randomize());
-      finish_item(pkt);
-    end
-  endtask
-endmodule`
-                      </pre>
-                    </GlassCard>
-                  </div>
-
-                  <div className="flex gap-3">
-                    <button
-                      className="px-6 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all flex items-center gap-2"
-                    >
-                      <Play className="w-4 h-4 mr-2" />
-                      Run Simulation
-                    </button>
-                    <button
-                      className="px-6 py-3 border border-white/10 bg-navy-800/50 text-white font-bold rounded-lg hover:bg-white/5 transition-all flex items-center gap-2"
-                    >
-                      <Download className="w-4 h-4 mr-2" />
-                      Download Project
-                    </button>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-gray-500 uppercase">Tricky Topics:</span>
+                    <div className="flex gap-1">
+                      {company.trickyTopics.slice(0, 3).map((t) => (
+                        <span key={t} className="text-xs text-gray-300">• {t}</span>
+                      ))}
+                    </div>
                   </div>
                 </GlassCard>
+              ))}
+            </div>
+          )}
+
+          {/* Roadmap Tab */}
+          {activeTab === 'roadmap' && (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {Object.entries(DV_ROADMAPS).map(([key, roadmap]) => (
+                <GlassCard key={key} className="p-6 hover:border-blue-500/50 transition-all cursor-pointer">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex-1">
+                      <h3 className="font-bold text-white mb-1">{roadmap.title}</h3>
+                      <p className="text-sm text-gray-400">{roadmap.description}</p>
+                    </div>
+                    <span className="text-xs px-2 py-1 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                      {roadmap.totalWeeks} weeks
+                    </span>
+                  </div>
+                  <div className="space-y-3 text-sm text-gray-300">
+                    {roadmap.modules.map((m) => (
+                      <div key={m.slug || m.name} className="flex items-start gap-2">
+                        <span className="w-2 h-2 rounded-full bg-blue-500 mt-0.5" />
+                        <span>{m.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                </GlassCard>
+              ))}
+            </div>
+          )}
+
+          {/* Interview Prep Tab */}
+          {activeTab === 'interview-prep' && (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {[
+                { level: 'beginner', title: 'Beginner', color: 'text-green-400' },
+                { level: 'intermediate', title: 'Intermediate', color: 'text-yellow-400' },
+                { level: 'advanced', title: 'Advanced', color: 'text-red-400' },
+              ].map((level) => {
+                const questions = DV_INTERVIEW_TOPICS[level.level as keyof typeof DV_INTERVIEW_TOPICS];
+                return (
+                  <GlassCard key={level.level} className="p-6 hover:border-blue-500/50 transition-all cursor-pointer">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex-1">
+                        <h3 className="font-bold text-white mb-1">{level.title} Level</h3>
+                        <span className={`text-xs font-bold text-green-400 bg-green-500/10 px-2 py-1 rounded`}>
+                          {level.title}
+                        </span>
+                      </div>
+                    </div>
+                    <ul className="space-y-2 text-sm text-gray-300">
+                      {questions.questions.map((q, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <span className="text-xs font-bold text-blue-400 mt-0.5">Q{i + 1}</span>
+                          <span className="text-sm">{q}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </GlassCard>
+                ))}
               )}
             </div>
-          </div>
+          )}
+
+          {/* Projects Tab */}
+          {activeTab === 'projects' && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {DV_PROJECTS.map((project) => (
+                <GlassCard key={project.id} className="p-6 hover:border-blue-500/50 transition-all cursor-pointer">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex-1">
+                      <h3 className="font-bold text-white mb-1">{project.title}</h3>
+                      <span className={`text-xs font-bold ${project.difficulty === 'beginner' ? 'text-green-400' : project.difficulty === 'intermediate' ? 'text-yellow-400' : 'text-red-400'}`}>
+                        {project.difficulty}
+                      </span>
+                    </div>
+                    <span className="text-xs font-bold text-blue-400 bg-blue-500/10 px-2 py-1 rounded border border-blue-500/20">
+                      {project.duration}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-400 mb-4">{project.description}</p>
+                  <h4 className="text-sm font-bold text-white mb-2">Deliverables</h4>
+                  <ul className="space-y-1 text-sm text-gray-300 mb-4">
+                    {project.deliverables.map((d) => (
+                      <li key={d} className="flex items-start gap-2">
+                        <span className="text-xs text-green-400 mt-0.5">✓</span>
+                        {d}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="flex items-start gap-2">
+                    <span className="text-xs font-bold text-gray-500 uppercase">Prerequisites:</span>
+                    <div className="flex gap-1">
+                      {project.prerequisites.map((p) => (
+                        <span key={p} className="text-xs text-gray-300" key={p}>{p}</span>
+                      ))}
+                    </div>
+                  </div>
+                </GlassCard>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
