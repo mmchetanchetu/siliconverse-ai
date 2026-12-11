@@ -36,9 +36,11 @@ export default async function AdminPage() {
     );
   }
 
+  const user = (session as any)?.user;
+
   return (
     <div className="min-h-screen bg-navy-900 text-white">
-      <Topbar user={session.user as any} />
+      <Topbar user={user as any} />
       <Navigation />
 
       <div className="lg:pl-64 pt-6 pb-12 px-6">
