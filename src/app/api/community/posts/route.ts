@@ -18,13 +18,14 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const userId = (session as any).user.id;
 
   const { title, body, post_type = 'question', domain_id } = await req.json();
   if (!title) return NextResponse.json({ error: 'Title required' }, { status: 400 });
 
   const post = await db.communityPost.create({
     data: {
-      userId: session.user.id,
+      userId,
       title,
       body: body || null,
       postType: post_type,

@@ -11,9 +11,10 @@ export async function POST(
 ) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const userId = (session as any).user.id;
 
   // Rate limit answer submission (30 per hour per user)
-  const { allowed, remaining } = await rateLimit(`interview:answer:${session.user.id}`, 30, '60 s');
+  const { allowed, remaining } = await rateLimit(`interview:answer:${userId}`, 30, '60 s');
   if (!allowed) {
     return NextResponse.json({ error: 'Too many answer submissions. Try again later.' }, { status: 429 });
   }

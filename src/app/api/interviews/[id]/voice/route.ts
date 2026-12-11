@@ -11,6 +11,7 @@ export async function POST(
 ) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const userId = (session as any).user.id;
 
   const formData = await req.formData();
   const audio = formData.get('audio') as File;
@@ -21,7 +22,7 @@ export async function POST(
   }
 
   const question = await db.interviewQuestion.findFirst({
-    where: { id: questionId, interviewId: params.id, interview: { userId: session.user.id } },
+    where: { id: questionId, interviewId: params.id, interview: { userId } },
   });
   if (!question) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 

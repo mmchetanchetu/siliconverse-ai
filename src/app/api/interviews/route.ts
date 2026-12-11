@@ -8,9 +8,10 @@ import { rateLimit } from '@/lib/rate-limit';
 export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const userId = (session as any).user.id;
 
   const interviews = await db.interview.findMany({
-    where: { userId: session.user.id },
+    where: { userId },
     include: { questions: true },
     orderBy: { startedAt: 'desc' },
   });
@@ -20,9 +21,10 @@ export async function GET() {
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const userId = (session as any).user.id;
 
   // Rate limit interview creation (10 per hour per user)
-  const { allowed, remaining } = await rateLimit(`interview:create:${session.user.id}`, 10, '60 s');
+  const { allowed, remaining } = await rateLimit(`interview:create:${userId}`, 10, '60 s');
   if (!allowed) {
     return NextResponse.json({ error: 'Too many interview creations. Try again later.' }, { status: 429 });
   }
@@ -31,7 +33,7 @@ export async function POST(req: Request) {
 
   const interview = await db.interview.create({
     data: {
-      userId: session.user.id,
+      userId,
       domainId: domain || null,
       experienceLevel: experience_level,
       company: company || null,

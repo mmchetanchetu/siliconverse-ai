@@ -9,9 +9,10 @@ export async function GET(
 ) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const userId = (session as any).user.id;
 
   const interview = await db.interview.findFirst({
-    where: { id: params.id, userId: session.user.id },
+    where: { id: params.id, userId },
     include: { questions: true },
   });
   if (!interview) return NextResponse.json({ error: 'Not found' }, { status: 404 });

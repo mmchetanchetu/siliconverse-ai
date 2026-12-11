@@ -6,9 +6,10 @@ import { db } from '@/lib/db';
 export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const userId = (session as any).user.id;
 
   const roadmaps = await db.roadmap.findMany({
-    where: { userId: session.user.id },
+    where: { userId },
     include: { nodes: { include: { topic: true } } },
     orderBy: { createdAt: 'desc' },
   });
@@ -18,12 +19,13 @@ export async function GET() {
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const userId = (session as any).user.id;
 
   const { domain, experience_level, career_goal, topics = [] } = await req.json();
 
   const roadmap = await db.roadmap.create({
     data: {
-      userId: session.user.id,
+      userId,
       title: `${domain} Roadmap — ${experience_level}`,
       domainId: domain || null,
       experienceLevel: experience_level,

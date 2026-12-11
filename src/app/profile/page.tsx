@@ -14,20 +14,22 @@ export default async function ProfilePage() {
     );
   }
 
+  const user = (session as any)?.user;
+
   return (
     <div className="min-h-screen bg-navy-900 text-white">
-      <Topbar user={session.user as any} />
+      <Topbar user={user as any} />
       <Navigation />
 
       <div className="lg:pl-64 pt-6 pb-12 px-6">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center gap-4 mb-8">
             <div className="w-16 h-16 rounded-full bg-gradient-electric flex items-center justify-center text-navy-900 font-bold text-2xl">
-              {(session.user as any)?.name?.charAt(0) || 'U'}
+              {user?.name?.charAt(0) || 'U'}
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">{session.user.name || 'User'}</h1>
-              <p className="text-gray-400">{session.user.email || ''}</p>
+              <h1 className="text-2xl font-bold text-white">{user.name || 'User'}</h1>
+              <p className="text-gray-400">{user.email || ''}</p>
             </div>
           </div>
 
