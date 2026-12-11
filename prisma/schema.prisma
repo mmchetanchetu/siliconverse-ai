@@ -1,5 +1,8 @@
-// SiliconVerse AI — Prisma Schema (Free Stack)
-// Run: npx prisma db push && npx prisma generate
+// ============================================================================
+// SiliconVerse AI — Production Database Schema
+// PostgreSQL via Prisma ORM
+// Run: npx prisma db push
+// ============================================================================
 
 generator client {
   provider = "prisma-client-js"
@@ -10,341 +13,693 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ============================================================================
+// 1. USERS & AUTHENTICATION
+// ============================================================================
+
 model Profile {
   id                String    @id @default(cuid())
-  email             String?   @unique
+  email             String    @unique
   name              String?
-  image             String?
-  passwordHash      String?
-  domain            String?
-  experienceLevel   String?
-  careerGoals       String[]
-  subscriptionTier  String    @default("free")
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  avatar_url        String?
+  email_verified    Boolean   @default(false)
+  email_verification_token String?
+  email_verification_expires DateTime?
+
+  // Profile info
+  bio               String?
+  location          String?
+  company           String?
+  job_title         String?
+  years_experience  Int?      @default(0)
+  education_level   String?   // high_school, bachelor, master, phd
+  linkedin_url      String?
+  github_url        String?
+  website_url       String?
+
+  // Subscription
+  subscription_tier String    @default("free") // free, premium, enterprise
+  subscription_expires_at DateTime?
+  stripe_customer_id String?
+  stripe_subscription_id String?
+
+  // Learning stats
+  total_xp          Int       @default(0)
+  current_level     Int       @default(1)
+  current_streak    Int       @default(0)
+  longest_streak    Int       @default(0)
+  last_active_date  DateTime?
+
+  // Preferences
+  theme             String    @default("dark") // dark, light, system
+  language          String    @default("en")
+  email_notifications Boolean   @default(true)
+  push_notifications  Boolean   @default(true)
+
+  created_at        DateTime  @default(now())
+  updated_at        DateTime  @updatedAt
+
+  // Relations
   accounts          Account[]
   sessions          Session[]
   roadmaps          Roadmap[]
+  roadmap_nodes     RoadmapNode[]
   interviews        Interview[]
-  userProgress      UserProgress[]
-  skillScores       SkillScore[]
-  communityPosts    CommunityPost[]
-  userBadges        UserBadge[]
+  interview_answers InterviewAnswer[]
+  user_progress     UserProgress[]
+  skill_scores      SkillScore[]
+  community_posts   CommunityPost[]
+  community_comments CommunityComment[]
+  user_badges       UserBadge[]
   certifications    Certification[]
   resumes           Resume[]
+  resume_analyses   ResumeAnalysis[]
+  search_queries    SearchQuery[]
+  bookmarks         Bookmark[]
+  notifications     Notification[]
+
+  @@index([email])
+  @@index([subscription_tier])
+  @@index([created_at])
 }
+
+// ============================================================================
+// 2. AUTH (Supabase Auth compatible)
+// ============================================================================
 
 model Account {
   id                String  @id @default(cuid())
-  userId            String
+  user_id           String
   type              String
   provider          String
-  providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  provider_account_id String
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
-  user              Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([provider, providerAccountId])
+  user Profile @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([provider, provider_account_id])
 }
 
 model Session {
   id           String   @id @default(cuid())
-  sessionToken String   @unique
-  userId       String
+  session_token String  @unique
+  user_id      String
   expires      DateTime
-  user         Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         Profile @relation(fields: [user_id], references: [id], onDelete: Cascade)
 }
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ============================================================================
+// 3. DOMAINS & TOPICS (Knowledge Structure)
+// ============================================================================
 
 model Domain {
   id          String   @id @default(cuid())
   name        String
   slug        String   @unique
   description String?
-  color       String?
-  icon        String?
-  parentId    String?
-  parent      Domain?  @relation("DomainHierarchy", fields: [parentId], references: [id])
-  children    Domain[] @relation("DomainHierarchy")
+  color       String?   // hex color
+  icon        String?   // emoji or icon name
+  order_index Int       @default(0)
+  is_active   Boolean   @default(true)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
   topics      Topic[]
-  contents    LearningContent[]
   roadmaps    Roadmap[]
-  skillScores SkillScore[]
+  skill_scores SkillScore[]
+  content_gaps  ContentGap[]
+
+  @@index([slug])
+  @@index([is_active])
 }
 
 model Topic {
-  id            String      @id @default(cuid())
-  domainId      String
-  domain        Domain      @relation(fields: [domainId], references: [id])
-  name          String
-  slug          String
-  description   String?
-  difficulty    String?
-  prerequisiteIds String[]
-  contents      LearningContent[]
-  roadmapNodes  RoadmapNode[]
+  id          String   @id @default(cuid())
+  domain_id   String
+  domain      Domain   @relation(fields: [domain_id], references: [id], onDelete: Cascade)
+  name        String
+  slug        String
+  description String?
+  difficulty  String   // beginner, intermediate, advanced
+  order_index Int       @default(0)
+  is_active   Boolean   @default(true)
+  estimated_hours Int?   // estimated hours to complete
+  prerequisite_ids String[] // array of topic IDs this depends on
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  contents    LearningContent[]
+  roadmap_nodes RoadmapNode[]
+  skill_scores SkillScore[]
+  user_progress UserProgress[]
+  content_gaps  ContentGap[]
+
+  @@index([domain_id])
+  @@index([slug])
+  @@index([difficulty])
+  @@index([is_active])
 }
 
+// ============================================================================
+// 4. LEARNING CONTENT (Original, AI-generated content stored here)
+// ============================================================================
+
 model LearningContent {
-  id             String   @id @default(cuid())
-  topicId        String
-  topic          Topic    @relation(fields: [topicId], references: [id])
-  title          String
-  slug           String
-  contentType    String
-  body           String
-  explanationLevel String
-  keyConcepts    String[]
-  aiGenerated    Boolean  @default(true)
-  sourceRefs     String[]
-  viewsCount     Int      @default(0)
-  rating         Float    @default(0)
-  reviewStatus   String   @default("pending")
-  reviewNotes    String?
-  publishedAt    DateTime?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id          String   @id @default(cuid())
+  topic_id    String
+  topic       Topic    @relation(fields: [topic_id], references: [id], onDelete: Cascade)
+  title       String
+  slug        String   @unique
+  content_type String   // article, tutorial, diagram, code_example, video, quiz
+  body        String   // markdown content
+  explanation_level String // beginner, intermediate, industry
+  key_concepts String[] // extracted concepts
+  ai_generated  Boolean   @default(true)
+  source_references String[] // public sources used for concept extraction
+  views_count   Int       @default(0)
+  rating        Float     @default(0)
+  rating_count  Int       @default(0)
+  review_status String    @default("pending") // pending, approved, rejected, needs_revision
+  review_notes  String?
+  published_at  DateTime?
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+
+  user_progress UserProgress[]
+  skill_scores  SkillScore[]
+
+  @@index([topic_id])
+  @@index([slug])
+  @@index([content_type])
+  @@index([explanation_level])
+  @@index([ai_generated])
+  @@index([review_status])
+  @@index([published_at])
 }
+
+// ============================================================================
+// 5. KNOWLEDGE GRAPH (Concepts & Relationships)
+// ============================================================================
 
 model Concept {
   id          String   @id @default(cuid())
   name        String
+  slug        String   @unique
   description String?
-  domainId    String?
-  domain      Domain?  @relation(fields: [domainId], references: [id])
-  embedding   Float[]
-  createdAt   DateTime @default(now())
+  domain_id   String?
+  domain      Domain?  @relation(fields: [domain_id], references: [id], onDelete: SetNull)
+  embedding   Json?    // vector embedding for semantic search
+  is_core     Boolean   @default(false)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  source_relationships ConceptRelationship[] @relation("source_concept")
+  target_relationships ConceptRelationship[] @relation("target_concept")
+
+  @@index([domain_id])
+  @@index([slug])
+  @@index([is_core])
 }
 
 model ConceptRelationship {
   id               String   @id @default(cuid())
-  sourceConceptId  String
-  targetConceptId  String
-  relationshipType String
-  weight           Float    @default(1.0)
-  createdAt        DateTime @default(now())
+  source_concept_id String
+  source_concept   Concept @relation("source_concept", fields: [source_concept_id], references: [id], onDelete: Cascade)
+  target_concept_id String
+  target_concept   Concept @relation("target_concept", fields: [target_concept_id], references: [id], onDelete: Cascade)
+  relationship_type String // prerequisite, related, part_of, implies, contradicts
+  weight           Float   @default(1.0)
+  created_at       DateTime @default(now())
+
+  @@index([source_concept_id])
+  @@index([target_concept_id])
+  @@index([relationship_type])
+  @@unique([source_concept_id, target_concept_id, relationship_type])
 }
 
+// ============================================================================
+// 6. LEARNING ROADMAPS
+// ============================================================================
+
 model Roadmap {
-  id           String      @id @default(cuid())
-  userId       String
-  user         Profile     @relation(fields: [userId], references: [id])
-  title        String
-  domainId     String?
-  domain       Domain?     @relation(fields: [domainId], references: [id])
-  experienceLevel String?
-  careerGoal   String?
-  status       String      @default("active")
-  aiGenerated  Boolean     @default(true)
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
-  nodes        RoadmapNode[]
+  id          String   @id @default(cuid())
+  user_id     String
+  user        Profile  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  domain_id   String?
+  domain      Domain?  @relation(fields: [domain_id], references: [id], onDelete: SetNull)
+  title       String
+  description String?
+  experience_level String // beginner, intermediate, senior, lead, architect
+  career_goal String?
+  status      String   @default("active") // active, completed, paused, abandoned
+  ai_generated Boolean  @default(true)
+  total_topics Int       @default(0)
+  completed_topics Int    @default(0)
+  estimated_hours Int?
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  nodes       RoadmapNode[]
+
+  @@index([user_id])
+  @@index([domain_id])
+  @@index([status])
+  @@index([ai_generated])
 }
 
 model RoadmapNode {
-  id           String   @id @default(cuid())
-  roadmapId    String
-  roadmap      Roadmap  @relation(fields: [roadmapId], references: [id])
-  topicId      String?
-  topic        Topic?   @relation(fields: [topicId], references: [id])
-  orderIndex   Int
-  status       String   @default("pending")
-  completedAt  DateTime?
-  createdAt    DateTime @default(now())
+  id          String   @id @default(cuid())
+  roadmap_id  String
+  roadmap     Roadmap  @relation(fields: [roadmap_id], references: [id], onDelete: Cascade)
+  topic_id    String?
+  topic       Topic?   @relation(fields: [topic_id], references: [id], onDelete: SetNull)
+  order_index Int
+  status      String   @default("pending") // pending, in_progress, completed, skipped
+  completed_at DateTime?
+  notes       String?
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  @@index([roadmap_id])
+  @@index([topic_id])
+  @@index([status])
+  @@index([order_index])
 }
 
+// ============================================================================
+// 7. INTERVIEWS
+// ============================================================================
+
 model Interview {
-  id              String   @id @default(cuid())
-  userId          String
-  user            Profile  @relation(fields: [userId], references: [id])
-  domainId        String?
-  domain          Domain?  @relation(fields: [domainId], references: [id])
-  experienceLevel String?
-  company         String?
-  interviewType   String?
-  status          String   @default("in_progress")
-  totalScore      Float?
-  technicalAccuracy Float?
-  completeness    Float?
-  confidence      Float?
-  communication   Float?
-  startedAt       DateTime @default(now())
-  completedAt     DateTime?
-  questions       InterviewQuestion[]
+  id          String   @id @default(cuid())
+  user_id     String
+  user        Profile  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  domain_id   String?
+  domain      Domain?  @relation(fields: [domain_id], references: [id], onDelete: SetNull)
+  experience_level String // beginner, intermediate, senior, lead, architect
+  company     String?   // null for custom, 'amd', 'intel', 'nvidia', etc.
+  interview_type String // mcq, descriptive, voice, debugging, scenario, architecture, mixed, coding
+  status      String   @default("in_progress") // in_progress, completed, abandoned
+  total_score Float?
+  technical_accuracy Float?
+  completeness Float?
+  confidence Float?
+  communication Float?
+  started_at  DateTime  @default(now())
+  completed_at DateTime?
+
+  questions   InterviewQuestion[]
+
+  @@index([user_id])
+  @@index([domain_id])
+  @@index([interview_type])
+  @@index([status])
+  @@index([started_at])
 }
 
 model InterviewQuestion {
-  id             String   @id @default(cuid())
-  interviewId    String
-  interview      Interview @relation(fields: [interviewId], references: [id])
-  questionText   String
-  questionType   String
-  difficulty     String?
-  options        Json?
-  correctAnswer  String?
-  userAnswer     String?
-  aiAnalysis     Json?
-  score          Float?
-  missingPoints  String[]
-  suggestions    String[]
-  audioUrl       String?
-  audioDuration  Int?
-  transcript     String?
-  orderIndex     Int
-  createdAt      DateTime @default(now())
+  id          String   @id @default(cuid())
+  interview_id String
+  interview   Interview @relation(fields: [interview_id], references: [id], onDelete: Cascade)
+  question_text String
+  question_type String // mcq, single, multiple, scenario, descriptive, debugging, architecture, coding
+  difficulty  String?
+  options     Json?   // for MCQ options
+  correct_answer String?
+  user_answer String?
+  ai_analysis Json?
+  score       Float?
+  missing_points String[]?
+  suggestions String[]?
+  audio_url   String?
+  audio_duration Int? // seconds
+  transcript  String?
+  order_index Int
+  created_at  DateTime  @default(now())
+
+  @@index([interview_id])
+  @@index([question_type])
+  @@index([difficulty])
+  @@index([order_index])
 }
 
+// ============================================================================
+// 8. QUESTION BANK
+// ============================================================================
+
 model QuestionBank {
-  id              String   @id @default(cuid())
-  domainId        String?
-  domain          Domain?  @relation(fields: [domainId], references: [id])
-  topicId         String?
-  topic           Topic?   @relation(fields: [topicId], references: [id])
-  questionText    String
-  questionType    String
-  difficulty      String?
-  experienceLevel String?
-  options         Json?
-  correctAnswer   String?
-  explanation     String?
-  aiGenerated     Boolean  @default(true)
-  companyTag      String?
-  usageCount      Int      @default(0)
-  successRate     Float?
-  createdAt       DateTime @default(now())
+  id          String   @id @default(cuid())
+  domain_id   String?
+  domain      Domain?  @relation(fields: [domain_id], references: [id], onDelete: SetNull)
+  topic_id    String?
+  topic       Topic?   @relation(fields: [topic_id], references: [id], onDelete: SetNull)
+  question_text String
+  question_type String // mcq, single, multiple, scenario, descriptive, debugging, architecture, coding
+  difficulty  String   // beginner, intermediate, advanced
+  experience_level String // beginner, intermediate, senior, lead, architect
+  options     Json?
+  correct_answer String?
+  explanation String?
+  ai_generated  Boolean   @default(true)
+  company_tag String? // associated company interview style
+  usage_count Int       @default(0)
+  success_rate Float?
+  is_approved Boolean   @default(false)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  @@index([domain_id])
+  @@index([topic_id])
+  @@index([question_type])
+  @@index([difficulty])
+  @@index([experience_level])
+  @@index([ai_generated])
+  @@index([is_approved])
 }
+
+// ============================================================================
+// 9. PROGRESS & ANALYTICS
+// ============================================================================
 
 model UserProgress {
   id          String   @id @default(cuid())
-  userId      String
-  user        Profile  @relation(fields: [userId], references: [id])
-  topicId     String?
-  topic       Topic?   @relation(fields: [topicId], references: [id])
-  contentId   String?
-  content     LearningContent? @relation(fields: [contentId], references: [id])
-  status      String?
+  user_id     String
+  user        Profile  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  topic_id    String?
+  topic       Topic?   @relation(fields: [topic_id], references: [id], onDelete: SetNull)
+  content_id  String?
+  content     LearningContent? @relation(fields: [content_id], references: [id], onDelete: SetNull)
+  status      String   // started, completed, skipped
   score       Float?
-  timeSpent   Int?
-  lastAccessed DateTime @default(now())
-  createdAt   DateTime @default(now())
+  time_spent  Int? // seconds
+  last_accessed DateTime  @default(now())
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  @@index([user_id])
+  @@index([topic_id])
+  @@index([content_id])
+  @@index([status])
+  @@index([last_accessed])
 }
 
 model SkillScore {
   id        String   @id @default(cuid())
-  userId    String
-  user      Profile  @relation(fields: [userId], references: [id])
-  domainId  String?
-  domain    Domain?  @relation(fields: [domainId], references: [id])
-  topicId   String?
-  topic     Topic?   @relation(fields: [topicId], references: [id])
+  user_id   String
+  user      Profile  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  domain_id String?
+  domain    Domain?  @relation(fields: [domain_id], references: [id], onDelete: SetNull)
+  topic_id  String?
+  topic     Topic?   @relation(fields: [topic_id], references: [id], onDelete: SetNull)
   score     Float
-  updatedAt DateTime @updatedAt
+  updated_at DateTime  @updatedAt
+
+  @@index([user_id])
+  @@index([domain_id])
+  @@index([topic_id])
+  @@index([score])
+  @@index([updated_at])
 }
+
+// ============================================================================
+// 10. COMMUNITY
+// ============================================================================
+
+model CommunityPost {
+  id          String   @id @default(cuid())
+  user_id     String
+  user        Profile  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  title       String
+  body        String?
+  post_type   String   // question, answer, note, resource, interview_experience
+  domain_id   String?
+  domain      Domain?  @relation(fields: [domain_id], references: [id], onDelete: SetNull)
+  reputation_score Int   @default(0)
+  comment_count Int     @default(0)
+  is_pinned   Boolean   @default(false)
+  is_locked   Boolean   @default(false)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  comments    CommunityComment[]
+  votes       CommunityVote[]
+
+  @@index([user_id])
+  @@index([domain_id])
+  @@index([post_type])
+  @@index([reputation_score])
+  @@index([created_at])
+}
+
+model CommunityComment {
+  id          String   @id @default(cuid())
+  post_id     String
+  post        CommunityPost @relation(fields: [post_id], references: [id], onDelete: Cascade)
+  user_id     String
+  user        Profile  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  parent_id   String? // for nested comments
+  parent      CommunityComment? @relation("parent_comment", fields: [parent_id], references: [id], onDelete: Cascade)
+  replies     CommunityComment[] @relation("parent_comment")
+  body        String
+  reputation_score Int   @default(0)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  @@index([post_id])
+  @@index([user_id])
+  @@index([parent_id])
+  @@index([created_at])
+}
+
+model CommunityVote {
+  id        String   @id @default(cuid())
+  user_id   String
+  user      Profile  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  post_id   String?
+  post      CommunityPost? @relation(fields: [post_id], references: [id], onDelete: Cascade)
+  comment_id String?
+  comment   CommunityComment? @relation(fields: [comment_id], references: [id], onDelete: Cascade)
+  vote_type String   // upvote, downvote
+  created_at DateTime  @default(now())
+
+  @@index([user_id])
+  @@index([post_id])
+  @@index([comment_id])
+  @@unique([user_id, post_id])
+  @@unique([user_id, comment_id])
+}
+
+model Badge {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  icon        String?
+  criteria    Json? // JSON conditions to earn badge
+  category    String? // learning, interview, community, milestone
+  created_at  DateTime  @default(now())
+
+  user_badges UserBadge[]
+
+  @@index([slug])
+  @@index([category])
+}
+
+model UserBadge {
+  id        String   @id @default(cuid())
+  user_id   String
+  user      Profile  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  badge_id  String
+  badge     Badge    @relation(fields: [badge_id], references: [id], onDelete: Cascade)
+  earned_at DateTime  @default(now())
+
+  @@index([user_id])
+  @@index([badge_id])
+  @@unique([user_id, badge_id])
+}
+
+// ============================================================================
+// 11. CERTIFICATIONS
+// ============================================================================
+
+model Certification {
+  id              String   @id @default(cuid())
+  user_id         String
+  user            Profile  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  domain_id       String?
+  domain          Domain?  @relation(fields: [domain_id], references: [id], onDelete: SetNull)
+  certification_type String // learning, interview, skill_assessment
+  certificate_url String?
+  certificate_hash String? // for verification
+  issued_at       DateTime  @default(now())
+  valid_until     DateTime?
+  is_revoked      Boolean   @default(false)
+
+  @@index([user_id])
+  @@index([domain_id])
+  @@index([certification_type])
+  @@index([certificate_hash])
+  @@index([issued_at])
+}
+
+// ============================================================================
+// 12. RESUME & JOB READINESS
+// ============================================================================
+
+model Resume {
+  id                String   @id @default(cuid())
+  user_id           String
+  user              Profile  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  file_url          String?
+  file_name         String?
+  file_size         Int? // bytes
+  file_type         String? // pdf, docx
+  ats_score         Float?
+  skill_gap_analysis Json?
+  readiness_score   Float?
+  created_at        DateTime  @default(now())
+  updated_at        DateTime  @updatedAt
+
+  analyses          ResumeAnalysis[]
+
+  @@index([user_id])
+  @@index([created_at])
+}
+
+model ResumeAnalysis {
+  id          String   @id @default(cuid())
+  resume_id   String
+  resume      Resume   @relation(fields: [resume_id], references: [id], onDelete: Cascade)
+  analysis_type String // ats, skill_gap, readiness, keyword
+  score       Float?
+  details     Json?
+  created_at  DateTime  @default(now())
+
+  @@index([resume_id])
+  @@index([analysis_type])
+}
+
+// ============================================================================
+// 13. LAYOUT PLAYGROUND (VLSI Physical Design)
+// ============================================================================
 
 model LayoutSubmission {
   id          String   @id @default(cuid())
-  userId      String
-  user        Profile  @relation(fields: [userId], references: [id])
-  challengeId String
-  challenge   LayoutChallenge? @relation(fields: [challengeId], references: [id])
-  layoutElements Json?
-  timeSpent     Int?
-  score         Float?
-  passed        Boolean   @default(false)
-  feedback      String?
-  aiAnalysis    Json?
-  xpEarned      Int       @default(0)
-  createdAt     DateTime @default(now())
+  user_id     String
+  user        Profile  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  challenge_id String?
+  challenge   LayoutChallenge? @relation(fields: [challenge_id], references: [id], onDelete: SetNull)
+  layout_elements Json?
+  time_spent   Int? // seconds
+  score        Float?
+  passed       Boolean   @default(false)
+  feedback     String?
+  ai_analysis  Json?
+  xp_earned    Int       @default(0)
+  created_at   DateTime  @default(now())
+
+  @@index([user_id])
+  @@index([challenge_id])
+  @@index([created_at])
 }
 
 model LayoutChallenge {
   id          String   @id @default(cuid())
   title       String
-  description String
-  domain      String
-  difficulty  String
+  description String?
+  domain      String   // e.g., 'analog-layout'
+  difficulty  String   // beginner, intermediate, advanced
   xp          Int
   requirements Json?
-  drcRules    Json?
-  createdAt   DateTime @default(now())
+  drc_rules   Json?
+  created_at  DateTime  @default(now())
+
+  submissions LayoutSubmission[]
+
+  @@index([domain])
+  @@index([difficulty])
 }
 
-
-model CommunityPost {
-  id          String   @id @default(cuid())
-  userId      String
-  user        Profile  @relation(fields: [userId], references: [id])
-  title       String
-  body        String?
-  postType    String
-  domainId    String?
-  domain      Domain?  @relation(fields: [domainId], references: [id])
-  reputationScore Int   @default(0)
-  commentCount Int     @default(0)
-  createdAt   DateTime @default(now())
-}
-
-model Badge {
-  id        String   @id @default(cuid())
-  name      String
-  description String?
-  icon      String?
-  criteria  Json?
-  userBadges UserBadge[]
-}
-
-model UserBadge {
-  id        String   @id @default(cuid())
-  userId    String
-  user      Profile  @relation(fields: [userId], references: [id])
-  badgeId   String
-  badge     Badge    @relation(fields: [badgeId], references: [id])
-  earnedAt  DateTime @default(now())
-}
-
-model Certification {
-  id              String   @id @default(cuid())
-  userId          String
-  user            Profile  @relation(fields: [userId], references: [id])
-  domainId        String?
-  domain          Domain?  @relation(fields: [domainId], references: [id])
-  certificationType String
-  certificateUrl  String?
-  issuedAt        DateTime @default(now())
-  validUntil      DateTime?
-}
-
-model Resume {
-  id                String   @id @default(cuid())
-  userId            String
-  user              Profile  @relation(fields: [userId], references: [id])
-  fileUrl           String?
-  atsScore          Float?
-  skillGapAnalysis  Json?
-  readinessScore    Float?
-  createdAt         DateTime @default(now())
-}
+// ============================================================================
+// 14. ADMIN / CONTENT GAPS / ANALYTICS
+// ============================================================================
 
 model SearchQuery {
-  id            String   @id @default(cuid())
-  query         String
-  userId        String?
-  resultsCount  Int?
-  clickedResult String?
-  createdAt     DateTime @default(now())
+  id          String   @id @default(cuid())
+  query       String
+  user_id     String?
+  user        Profile? @relation(fields: [user_id], references: [id], onDelete: SetNull)
+  results_count Int?
+  clicked_result_id String?
+  created_at  DateTime  @default(now())
+
+  @@index([query])
+  @@index([user_id])
+  @@index([created_at])
 }
 
 model ContentGap {
-  id           String   @id @default(cuid())
-  topic        String
-  domainId     String?
-  domain       Domain?  @relation(fields: [domainId], references: [id])
-  gapScore     Float
-  aiSuggestion String?
-  status       String   @default("open")
-  createdAt    DateTime @default(now())
+  id          String   @id @default(cuid())
+  topic       String
+  domain_id   String?
+  domain      Domain?  @relation(fields: [domain_id], references: [id], onDelete: SetNull)
+  gap_score   Float
+  ai_suggestion String?
+  status      String   @default("open") // open, in_progress, resolved
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  @@index([domain_id])
+  @@index([gap_score])
+  @@index([status])
+  @@index([created_at])
 }
+
+model Notification {
+  id          String   @id @default(cuid())
+  user_id     String
+  user        Profile  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  title       String
+  body        String?
+  type        String   // info, warning, success, achievement
+  is_read     Boolean   @default(false)
+  link        String?
+  created_at  DateTime  @default(now())
+
+  @@index([user_id])
+  @@index([is_read])
+  @@index([created_at])
+}
+
+model Bookmark {
+  id          String   @id @default(cuid())
+  user_id     String
+  user        Profile  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  content_id  String? // reference to learning_content
+  post_id     String? // reference to community_post
+  created_at  DateTime  @default(now())
+
+  @@index([user_id])
+  @@index([content_id])
+  @@index([post_id])
+  @@unique([user_id, content_id])
+  @@unique([user_id, post_id])
+}
+
+// ============================================================================
+// END OF SCHEMA
+// ============================================================================
