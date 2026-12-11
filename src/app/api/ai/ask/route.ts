@@ -6,10 +6,11 @@ import { rateLimit } from '@/lib/rate-limit';
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const userId = (session as any).user.id;
 
   // Rate limit AI questions (20 per hour per user to control AI costs)
-  const { allowed, remaining } = await rateLimit(`ai:ask:${session.user?.id || 'anonymous'}`, 20, '60 s');
+  const { allowed, remaining } = await rateLimit(`ai:ask:${userId}`, 20, '60 s');
   if (!allowed) {
     return NextResponse.json({ error: 'Too many AI questions. Try again later.' }, { status: 429 });
   }
