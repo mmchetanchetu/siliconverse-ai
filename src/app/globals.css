@@ -3,10 +3,64 @@
 @tailwind utilities;
 
 @layer base {
-  body { @apply bg-navy-900 text-white antialiased selection:bg-blue-500/30 selection:text-white; }
+  :root {
+    --navy-900: #020617;
+    --navy-800: #0f172a;
+    --navy-700: #1e293b;
+    --blue-500: #38bdf8;
+    --green-400: #4ade80;
+    --green-500: #22c55e;
+    --yellow-400: #fbbf24;
+    --red-500: #ef4444;
+    --purple-500: #a855f7;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-navy-900 text-white antialiased selection:bg-blue-500/30 selection:text-white;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body, #__next {
+    height: 100%;
+  }
+
+  #__next {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 @layer components {
-  .btn-primary { @apply px-6 py-3 bg-gradient-to-r from-blue-500 to-green-400 text-navy-900 font-semibold rounded-xl hover:scale-[1.02] transition-all shadow-lg shadow-blue-500/25; }
-  .btn-ghost { @apply px-6 py-3 border border-white/10 bg-navy-800/50 backdrop-blur text-white font-semibold rounded-xl hover:bg-white/5 hover:border-white/20 transition-all; }
+  .glass-card {
+    @apply bg-navy-800/50 backdrop-blur-md border border-white/10 rounded-xl p-6 shadow-lg;
+  }
+
+  .btn-primary {
+    @apply px-6 py-3 bg-gradient-to-r from-blue-500 to-green-400 text-navy-900 font-semibold rounded-xl hover:scale-[1.02] transition-all shadow-lg shadow-blue-500/25;
+  }
+
+  .btn-ghost {
+    @apply px-6 py-3 border border-white/10 bg-navy-800/50 backdrop-blur text-white font-semibold rounded-xl hover:bg-white/5 hover:border-white/20 transition-all;
+  }
+
+  .domain-badge {
+    @apply px-3 py-1 rounded-full text-xs font-medium border transition-all;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
 }

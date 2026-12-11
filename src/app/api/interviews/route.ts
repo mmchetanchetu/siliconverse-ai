@@ -2,136 +2,95 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { completeChat } from '@/lib/llm';
-import { rateLimit } from '@/lib/rate-limit';
 import {
   ok,
   error,
-  created,
-  paginated,
   unauthorized,
-  rateLimited,
-  aiError,
   internalError,
 } from '@/lib/api-response';
-import { RATE_LIMIT_INTERVIEW_CREATE, MAX_QUESTIONS_PER_INTERVIEW, MIN_QUESTIONS_PER_INTERVIEW } from '@/lib/constants';
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) return unauthorized();
+  if (!(session as any)?.user?.id) return unauthorized();
 
   const userId = (session as any).user.id;
-
-  const { searchParams } = new URL(req.url);
-  const limit = Math.min(parseInt(searchParams.get('limit') || '20', 10), 100);
-  const offset = parseInt(searchParams.get('offset') || '0', 10);
-
-  const [interviews, total] = await Promise.all([
-    db.interview.findMany({
-      where: { userId },
-      include: { questions: true },
-      orderBy: { startedAt: 'desc' },
-      take: limit,
-      skip: offset,
-    }),
-    db.interview.count({ where: { userId } }),
-  ]);
-
-  return NextResponse.json({
-    success: true,
-    data: interviews,
-    meta: {
-      count: interviews.length,
-      total,
-      offset,
-      limit,
-      hasNextPage: offset + limit < total,
-    },
-  });
+  try {
+    const interviews = await db.interview.findMany({
+      where: { user_id: userId },
+      orderBy: { started_at: 'desc' },
+      take: 20,
+    });
+    return ok(interviews);
+  } catch (err: any) {
+    return internalError(`Failed to fetch interviews: ${err.message}`);
+  }
 }
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) return unauthorized();
+  if (!(session as any)?.user?.id) return unauthorized();
+
   const userId = (session as any).user.id;
-
-  // Rate limit interview creation
-  const { allowed, remaining } = await rateLimit(`interview:create:${userId}`, RATE_LIMIT_INTERVIEW_CREATE, '60 s');
-  if (!allowed) {
-    return rateLimited(`Too many interview creations. Limit: ${RATE_LIMIT_INTERVIEW_CREATE} per hour.`);
-  }
-
   let body;
-  try {
-    body = await req.json();
-  } catch {
+  try { body = await req.json(); } catch {
     return error('VALIDATION_ERROR', 'Invalid JSON body', 400);
   }
 
-  const { domain, experience_level, company, interview_type = 'mixed', topics = [], question_count = 10 } = body;
-
-  // Validate experience level
-  if (!experience_level || !['beginner', 'intermediate', 'senior', 'lead', 'architect'].includes(experience_level)) {
-    return error('VALIDATION_ERROR', 'Invalid experience level', 400);
-  }
-
-  // Validate question count
-  const questionCount = parseInt(question_count, 10);
-  if (isNaN(questionCount) || questionCount < MIN_QUESTIONS_PER_INTERVIEW || questionCount > MAX_QUESTIONS_PER_INTERVIEW) {
-    return error(
-      'VALIDATION_ERROR',
-      `Question count must be between ${MIN_QUESTIONS_PER_INTERVIEW} and ${MAX_QUESTIONS_PER_INTERVIEW}`,
-      400
-    );
-  }
-
-  // Validate topics
-  if (!Array.isArray(topics) || topics.length === 0) {
-    return error('VALIDATION_ERROR', 'At least one topic is required', 400);
-  }
+  const { domain, experience_level, question_count = 5 } = body;
 
   try {
+    const questions = await generateQuestions(domain, experience_level, question_count);
+
     const interview = await db.interview.create({
       data: {
-        userId,
-        domainId: domain || null,
-        experienceLevel: experience_level,
-        company: company || null,
-        interviewType: interview_type,
+        user_id: userId,
+        domain_id: domain,
+        experience_level,
         status: 'in_progress',
+      },
+      include: {
+        interview_questions: true,
       },
     });
 
-    // Generate questions via Groq with retry
-    let questions: any[] = [];
-    try {
-      const systemPrompt = `Generate ${questionCount} interview questions for VLSI domain: ${domain}, level: ${experience_level}, company: ${company || 'custom'}. Topics: ${topics.join(', ')}. Return JSON array with fields: question, type (mcq/descriptive/debugging/scenario/architecture/coding), difficulty, options (for MCQ), correctAnswer.`;
-
-      const response = await completeChat(systemPrompt, 'Generate the questions now.');
-      try {
-        questions = JSON.parse(response);
-      } catch {
-        questions = [];
-      }
-
-      const questionInserts = questions.map((q: any, i: number) => ({
-        interviewId: interview.id,
-        questionText: q.question,
-        questionType: q.type,
-        difficulty: q.difficulty,
-        options: q.options || null,
-        correctAnswer: q.correctAnswer || null,
-        orderIndex: i,
-      }));
-
-      await db.interviewQuestion.createMany({ data: questionInserts });
-    } catch (e) {
-      // Questions optional — interview still created even if AI generation fails
-      console.error('Question generation failed:', e);
-    }
+    await db.interview_question.createMany({
+      data: questions.map((q, i) => ({
+        interview_id: interview.id,
+        question_text: q.question,
+        question_type: q.type,
+        difficulty: 'intermediate',
+        correct_answer: q.correct_answer || '',
+        options: q.options || [],
+        order_index: i,
+      })),
+    });
 
     return created(interview);
-  } catch (err) {
-    return internalError(`Failed to create interview: ${err instanceof Error ? err.message : String(err)}`);
+  } catch (err: any) {
+    return internalError(`Failed to create interview: ${err.message}`);
   }
+}
+
+async function generateQuestions(domain: string, level: string, count: number) {
+  const questionTemplates: Record<string, any[]> = {
+    'design-verification': [
+      { question: 'What is a UVM sequencer?', type: 'mcq', options: ['A driver', 'A sequencer that controls stimulus', 'A monitor', 'A scoreboard'], correct_answer: 'A sequencer that controls stimulus' },
+      { question: 'What is the purpose of assertions in DV?', type: 'descriptive', correct_answer: 'Assertions verify design behavior against specifications at runtime.' },
+    ],
+    'rtl-design': [
+      { question: 'What is clock domain crossing?', type: 'descriptive', correct_answer: 'CDC is the process of transferring data between different clock domains.' },
+    ],
+    'sta': [
+      { question: 'What is setup violation?', type: 'descriptive', correct_answer: 'Setup violation occurs when data arrives too late at the capture flop before the clock edge.' },
+    ],
+    'analog-layout': [
+      { question: 'What is common centroid layout?', type: 'descriptive', correct_answer: 'Common centroid is a layout technique used to match devices by symmetry.' },
+    ],
+    'fpga': [
+      { question: 'What is an FPGA?', type: 'mcq', options: ['Field Programmable Gate Array', 'Fixed Programming Gate Array', 'Flexible Programmable Gate', 'Fast Processing Gate Array'], correct_answer: 'Field Programmable Gate Array' },
+    ],
+  };
+
+  const domainQuestions = questionTemplates[domain] || questionTemplates['design-verification'];
+  return questions.slice(0, Math.min(count, questionTemplates[domain].length || questionTemplates['design-verification'].length));
 }

@@ -1,190 +1,87 @@
+'use client';
+
+import { useState } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { LayoutPlayground } from '@/components/LayoutPlayground';
-import { DOMAINS } from '@/types';
+import { CircuitBoard, Chip, CircuitBoard as ChipIcon } from 'lucide-react';
 
-export default function LayoutPage() {
+const physicalDesignTopics = [
+  { name: 'Floorplanning', difficulty: 'beginner', completed: true },
+  { name: 'Placement', difficulty: 'beginner', completed: true },
+  { name: 'CTS (Clock Tree Synthesis)', difficulty: 'intermediate', completed: false },
+  { name: 'Routing', difficulty: 'intermediate', status: 'locked' },
+  { domain: 'STA', name: 'Timing Signoff', slug: 'sta-signoff', difficulty: 'advanced', order_index: 5 },
+];
+
+export default function LearningHubPage() {
   return (
     <div className="min-h-screen bg-navy-900 text-white">
-      <Topbar />
       <Navigation />
-
+      <Topbar />
       <div className="lg:pl-64 pt-6 pb-12 px-6">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
             <div>
-              <h1 className="text-3xl font-bold mb-2">Physical Design Layout</h2>
-              <p className="text-gray-400">
-                Hands-on layout editing with SKY130 design rules. Practice floorplanning,
-                placement, and DRC checking in your browser.
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="text-xs px-2 py-1 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                Free Tool: Magic + SKY130
-              </span>
+              <h1 className="text-3xl font-bold text-white mb-1">Physical Design</h1>
+              <p className="text-gray-400">Floorplanning, placement, CTS, routing, and signoff for silicon implementation.</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* Playground - Main Area */}
-            <div className="lg:col-span-8">
-              <GlassCard className="p-0 h-[700px]">
-                <LayoutPlayground />
-              </GlassCard>
-            </div>
-
-            {/* Right Sidebar - Challenges & Info */}
-            <div className="lg:col-span-4 space-y-6">
-              {/* Quick Facts */}
-              <GlassCard className="p-6">
-                <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
-                  <Zap className="w-5 h-5 text-blue-400" />
-                  SKY130 Design Rules
-                </h3>
-                <div className="space-y-4 text-sm text-gray-300">
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">Lambda (λ)</span>
-                    <span className="font-mono text-blue-400">0.45μm</span>
+          {/* Topic Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[
+              { name: 'Floorplanning', difficulty: 'beginner', completed: true },
+              { name: 'Placement', difficulty: 'beginner', completed: true },
+              { name: 'Clock Tree Synthesis (CTS)', difficulty: 'intermediate', completed: false },
+              { name: 'Routing', difficulty: 'intermediate', completed: false },
+              { name: 'STA Signoff', difficulty: 'advanced', completed: false },
+            ].map((topic) => (
+              <div key={topic.name} className="p-4 rounded-lg border border-white/10 hover:border-blue-500/50 transition-all cursor-pointer group">
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <h3 className="font-medium text-white">{topic.name}</h3>
+                    <span className={`text-xs px-2 py-1 rounded ${
+                      topic.difficulty === 'beginner' ? 'bg-green-500/10 text-green-400 border border-green-500/20' :
+                      topic.difficulty === 'intermediate' ? 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/20' :
+                      'text-purple-400 bg-purple-500/10 border border-purple-500/20'
+                    }`}>
+                      {topic.difficulty.charAt(0).toUpperCase() + topic.difficulty.slice(1)}
+                    </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">Min. Metal Width</span>
-                    <span className="font-mono text-blue-400">2λ (0.9μm)</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">Min. Poly Width</span>
-                    <span className="font-mono text-blue-400">2λ (0.9μm)</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">Min. Contact Size</span>
-                    <span className="font-mono text-blue-400">2λ × 2λ</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-400">NWell Min Width</span>
-                    <span className="font-mono text-blue-400">6λ (2.7μm)</span>
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center ${
+                    topic.completed ? 'bg-green-500/20 text-green-400' :
+                    topic.status === 'in_progress' ? 'bg-blue-500/20 text-blue-400' :
+                    'bg-white/5 text-gray-500 border border-white/10'
+                  }">
+                    {topic.status === 'completed' ? '✓' : node.status === 'in_progress' ? '▶' : '⟳'}
                   </div>
                 </div>
-              </GlassCard>
-
-              {/* Challenges */}
-              <GlassCard className="p-6">
-                <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
-                  <Play className="w-5 h-5 text-green-400" />
-                  Layout Challenges
-                </h3>
-                <div className="space-y-3">
-                  {challenges.map((challenge) => (
-                    <div
-                      key={challenge.id}
-                      className="p-3 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 transition-all cursor-pointer group"
-                    >
-                      <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400">
-                          {challenge.icon}
-                        </div>
-                        <div className="flex-1">
-                          <div className="font-medium text-white">{challenge.title}</div>
-                          <div className="text-xs text-gray-400 mt-1">{challenge.description}</div>
-                        </div>
-                        <div className="text-xs font-bold text-blue-400">{challenge.xp}XP</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </GlassCard>
-
-              {/* Learning Resources */}
-              <GlassCard className="p-6">
-                <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
-                  <Info className="w-5 h-5 text-blue-400" />
-                  Free Tools & Resources
-                </h3>
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-gray-700 flex items-center justify-center text-sm font-bold">
-                      M
-                    </div>
-                    <div className="flex-1">
-                      <div className="font-medium text-white">Magic VLSI</h4>
-                      <div className="text-xs text-gray-400">Open-source layout editor</div>
-                    </div>
-                    <a href="http://opencircuitdesign.com/magic/" className="text-xs text-blue-400 hover:underline" target="_blank" rel="noopener noreferrer">
-                      Learn more →
-                    </a>
+                <div className="mt-3">
+                  <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full bg-blue-500/30 rounded-full" style={{ width: '40%' }} />
                   </div>
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-gray-700 flex items-center justify-center text-sm font-bold">
-                      K
-                    </div>
-                    <div className="flex-1">
-                      <div className="font-medium text-white">KLayout</h4>
-                      <div className="text-xs text-gray-400">Layout viewer & editor</div>
-                    </div>
-                    <a href="https://www.klayout.de/" className="text-xs text-blue-400 hover:underline" target="_blank" rel="noopener noreferrer">
-                      Learn more →
-                    </a>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-gray-700 flex items-center justify-center text-sm font-bold">
-                      S
-                    </div>
-                    <div className="flex-1">
-                      <div className="font-medium text-white">SKY130 PDK</h4>
-                      <div className="text-xs text-gray-400">Open-source PDK from Google</div>
-                    </div>
-                    <a href="https://github.com/GoogleCloudPlatform/sky130" className="text-xs text-blue-400 hover:underline" target="_blank" rel="noopener noreferrer">
-                      Learn more →
-                    </a>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-gray-700 flex items-center justify-center text-sm font-bold">
-                      N
-                    </div>
-                    <div className="flex-1">
-                      <div className="font-medium text-white">ngspice</h4>
-                      <div className="text-xs text-gray-400">Circuit simulation</div>
-                    </div>
-                    <a href="https://ngspice.sourceforge.io/" className="text-xs text-blue-400 hover:underline" target="_blank" rel="noopener noreferrer">
-                      Learn more →
-                    </a>
+                  <div className="flex items-center justify-between text-[10px] text-gray-500 mt-1">
+                    <span>60%</span>
+                    <span>100%</span>
                   </div>
                 </div>
-              </GlassCard>
-            </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Quick Actions */}
+          <div className="mt-8 flex flex-wrap gap-4">
+            <button className="flex items-center gap-2 px-4 py-2 rounded-lg border border-white/10 hover:bg-white/5 hover:text-white transition-colors">
+              <ChipIcon className="w-4 h-4 mr-2" />
+              New Layout Project
+            </button>
+            <button className="flex items-center gap-2 px-4 py-2 rounded-lg border border-white/10 text-gray-300 hover:bg-white/5 hover:text-white transition-colors">
+              <Bug className="w-4 h-4 mr-2" />
+              View DRC Errors
+            </button>
           </div>
         </div>
       </div>
     </div>
   );
 }
-
-const challenges = [
-  {
-    id: 'inv-layout',
-    title: 'Inverter Layout',
-    description: 'Draw a CMOS inverter with 1 NMOS + 1 PMOS',
-    icon: '⚡',
-    xp: 50,
-  },
-  {
-    id: 'cc-pair',
-    title: 'Common Centroid',
-    description: 'Create 2×2 common centroid capacitor pair',
-    icon: '⚖️',
-    xp: 100,
-  },
-  {
-    id: 'guard-ring',
-    title: 'Guard Ring Design',
-    description: 'Add guard rings around sensitive analog block',
-    icon: '🛡️',
-    xp: 75,
-  },
-  {
-    id: 'drc-fix',
-    title: 'DRC Debugging',
-    description: 'Fix layout with DRC violations',
-    icon: '🔍',
-    xp: 150,
-  },
-];
