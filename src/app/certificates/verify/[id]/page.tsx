@@ -1,6 +1,6 @@
 import { NextPage } from 'next';
 import { db } from '@/lib/db';
-import { Certificate, CheckCircle, ExternalLink, Mail } from 'lucide-react';
+import { Award, CheckCircle, ExternalLink, Mail } from 'lucide-react';
 
 interface VerifyPageProps {
   params: { id: string };
@@ -30,7 +30,7 @@ const VerifyPage: NextPage<VerifyPageProps> = async ({ params }) => {
         <GlassCard className="p-10">
           <div className="flex items-center justify-between mb-6">
             <div className="w-14 h-14 rounded-xl bg-green-500/10 flex items-center justify-center">
-              <Certificate className="w-7 h-7 text-green-400" />
+              <Award className="w-7 h-7 text-green-400" />
             </div>
             <div className="text-right">
               <span className="text-xs font-bold text-green-400 uppercase tracking-wider">Verified Certificate</span>

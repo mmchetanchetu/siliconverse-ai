@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { signIn, signUp } from '@/lib/actions';
+import { signInAction as signIn, signUp } from '@/lib/actions';
 import { Mail, Lock } from 'lucide-react';
 import { GlassCard } from '@/components/GlassCard';
 
