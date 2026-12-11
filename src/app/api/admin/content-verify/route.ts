@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { completeChat } from '@/lib/llm';
 import { ok, error, unauthorized, internalError } from '@/lib/api-response';
+import { createServerClient } from '@/lib/supabase-server';
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);

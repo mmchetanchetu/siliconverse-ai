@@ -25,8 +25,6 @@ export async function POST(
   });
   if (!question) return error('NOT_FOUND', 'Question not found', 404);
 
-  // For now, just return success without actual audio processing
-  // to avoid importing cloud storage
   const updated = await db.interviewQuestion.update({
     where: { id: questionId },
     data: {
