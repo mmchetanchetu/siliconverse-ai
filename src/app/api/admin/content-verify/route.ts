@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { completeChat } from '@/lib/llm';
 import { ok, error, unauthorized, internalError } from '@/lib/api-response';
-import { createServerClient } from '@/lib/supabase-server';
+import { db } from '@/lib/db';
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -43,5 +43,39 @@ export async function POST(req: NextRequest) {
     });
   } catch (err: any) {
     return internalError(`Verification failed: ${err.message}`);
+  }
+}
+
+async function checkContentOriginality(generatedContent: string, sourceText: string): Promise<number> {
+  if (!sourceText) {
+    return 1.0;
+  }
+
+  const systemPrompt = `You are a plagiarism detection expert. Compare the generated content against the source text and determine how much of the generated content is copied verbatim or near-verbatim from the source.
+
+Return a JSON object with:
+- "originalityScore": number between 0 and 1 (1.0 = completely original, 0.0 = completely copied)
+- "copiedSections": array of strings that appear to be copied
+- "assessment": brief explanation of the assessment
+
+Generated Content:
+${generatedContent.substring(0, 5000)}
+
+Source Text:
+${sourceText.substring(0, 5000)}`;
+
+  try {
+    const response = await completeChat(systemPrompt, 'Check if the generated content is original or copied from the source.');
+    
+    const jsonMatch = response.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      const parsed = JSON.parse(jsonMatch[0]);
+      return parsed.originalityScore || 0.5;
+    }
+    
+    return 0.5;
+  } catch (error: any) {
+    console.error('Originality check failed:', error.message);
+    return 0.5;
   }
 }

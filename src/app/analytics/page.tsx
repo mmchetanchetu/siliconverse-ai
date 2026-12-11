@@ -43,10 +43,9 @@ export default function AnalyticsPage() {
       <Topbar />
       <div className="lg:pl-64 pt-6 pb-12 px-6">
         <div className="max-w-7xl mx-auto">
-          {/* Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
             <div>
-              <h1 className="text-3xl font-bold mb-2">Progress Analytics</h1>
+              <h1 className="text-3xl font-bold text-white mb-2">Progress Analytics</h1>
               <p className="text-gray-400">
                 Track your learning progress, identify weak areas, and get AI-powered recommendations to improve your VLSI skills.
               </p>
@@ -56,20 +55,19 @@ export default function AnalyticsPage() {
                 <TrendingUp className="w-4 h-4 mr-2" />
                 Export Report
               </button>
-              <button className="px-6 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all">
+              <button className="px-6 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all flex items-center gap-2">
                 <Rocket className="w-4 h-4 mr-2" />
                 Get AI Recommendations
               </button>
             </div>
           </div>
 
-          {/* Stats Cards */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
             <GlassCard className="p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-xs font-medium text-gray-400 uppercase tracking-wider">Overall Skill Score</div>
-                  <div className="text-2xl font-bold text-white mb-1">78%</div>
+                  <div className="text-2xl font-bold text-white">78%</div>
                 </div>
                 <TrendingUp className="w-6 h-6 text-green-400" />
               </div>
@@ -78,7 +76,7 @@ export default function AnalyticsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-xs font-medium text-gray-400 uppercase tracking-wider">Top Domain</div>
-                  <div className="text-2xl font-bold text-white mt-1">Design Verification</div>
+                  <div className="text-2xl font-bold text-white">Design Verification</div>
                 </div>
                 <Target className="w-6 h-6 text-blue-400" />
               </div>
@@ -87,7 +85,7 @@ export default function AnalyticsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-xs font-medium text-gray-400 uppercase tracking-wider">Weakest Domain</div>
-                  <div className="text-2xl font-bold text-white mt-1">DFT</div>
+                  <div className="text-2xl font-bold text-white">DFT</div>
                 </div>
                 <AlertTriangle className="w-6 h-6 text-red-400" />
               </div>
@@ -96,7 +94,7 @@ export default function AnalyticsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-xs font-medium text-gray-400 uppercase tracking-wider">Learning Streak</div>
-                  <div className="text-2xl font-bold text-white mt-1">14 days</div>
+                  <div className="text-2xl font-bold text-white">14 days</div>
                 </div>
                 <Flame className="w-6 h-6 text-orange-400" />
               </div>
@@ -104,93 +102,55 @@ export default function AnalyticsPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Skill Radar */}
             <GlassCard className="lg:col-span-2 p-6">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="font-bold text-white">Skill Radar</h3>
-                <button className="text-xs text-blue-400 hover:text-blue-300">View all domains</button>
+                <h3 className="font-bold text-white mb-4 flex items-center gap-2">
+                  <SkillRadar className="w-5 h-5 text-blue-400 mr-2" />
+                  Skill Radar
+                </h3>
               </div>
               <div className="h-[300px]">
                 <SkillRadar data={skillData} />
               </div>
-              <div className="mt-4 flex items-center justify-between">
-                <span className="text-sm text-gray-400">Overall Score: <span className="font-bold text-white">78%</span></span>
-                <button className="px-2 py-1 rounded text-xs text-blue-400 hover:bg-blue-500/10">
-                  View Details
-                </button>
-              </div>
             </GlassCard>
 
-            {/* Recent Interviews */}
             <GlassCard className="lg:col-span-2 p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="font-bold text-white">Recent Interviews</h3>
-              </div>
+              <h3 className="font-bold text-white mb-6 flex items-center gap-2">
+                <AlertTriangle className="w-5 h-5 text-yellow-400" />
+                Weak Areas
+              </h3>
               <div className="space-y-3">
-                {recentInterviews.map((interview) => (
-                  <div key={interview.id} className="flex items-center gap-3 p-3 rounded-lg border border-white/10 hover:bg-white/5 transition-colors">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400">
-                        <span className="text-[10px] font-bold">{interview.company.charAt(0)}</span>
-                      </div>
+                {weakAreas.map((area, i) => (
+                  <div key={i} className="p-3 rounded-lg border border-white/10 text-sm">
+                    <div className="flex items-start gap-3 mb-2">
                       <div className="flex-1">
-                        <div className="font-medium text-white">{interview.company}</div>
-                        <div className="text-xs text-gray-500">{interview.domain}</div>
+                        <div className="font-medium text-white">{area.domain}</div>
+                        <div className="text-xs text-gray-400">{area.experience_level}</div>
                       </div>
-                      <span className={`text-xs font-bold ${interview.score >= 80 ? 'text-green-400' : interview.score >= 60 ? 'text-yellow-400' : 'text-red-400'}`}>
-                        {interview.score}/100
+                      <span className={`text-xs font-bold ${getGapColor(area.score)}`}>
+                        {area.score}
                       </span>
+                    </div>
+                    <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden mb-1">
+                      <div className="h-full bg-red-500/30 rounded-full" style={{ width: `${(area.score / 100) * 100}%` }} />
                     </div>
                   </div>
                 ))}
-              </GlassCard>
-            </div>
-
-            {/* Weak Areas */}
-            <GlassCard className="lg:col-span-1 p-6">
-              <h3 className="font-bold text-white mb-6">Weak Areas</h3>
-              <div className="space-y-4">
-                {weakAreas.map((area) => (
-                  <div key={area.domain} className="p-3 rounded-lg border border-white/10">
-                    <div className="flex items-start justify-between mb-2">
-                      <span className="text-sm font-medium text-white">{area.domain}</div>
-                      <span className={`text-xs font-bold ${area.score < 40 ? 'text-red-400' : 'text-yellow-400'}`}>
-                        {area.score}/100
-                      </span>
-                    </div>
-                    <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden mb-2">
-                      <div className="h-full bg-red-500/30 rounded-full" style={{ width: `${area.score}%` }} />
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-gray-500">Target: {area.targetScore}/100</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-6">
-                <button className="flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 text-sm text-blue-400 hover:bg-white/5 hover:text-white transition-all">
-                  <Rocket className="w-4 h-4 mr-2" />
-                  View All Weak Areas
-                </button>
               </div>
             </GlassCard>
-          </div>
 
-          {/* Recommendations */}
-          <GlassCard className="mt-8 p-6">
-            <h3 className="font-bold text-white mb-6">AI Recommendations</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {recommendations.map((rec, i) => (
-                <div key={i} className="p-4 rounded-lg border border-white/10">
-                  <div className="flex items-start gap-3 mb-3">
-                    <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400">
-                      <span className="text-xs font-bold">{i + 1}</span>
-                    </div>
-                    <div className="flex-1">
-                      <div className="font-medium text-white">{rec}</div>
-                    </div>
+            <GlassCard className="p-6">
+              <h3 className="font-bold text-white mb-6 flex items-center gap-2">
+                <Rocket className="w-5 h-5 text-blue-400" />
+                AI Recommendations
+              </h3>
+              <div className="space-y-3">
+                {recommendations.map((rec, i) => (
+                  <div key={i} className="flex items-start gap-3 p-3 rounded-lg border border-white/10">
+                    <span className="text-xs font-bold text-blue-400 mt-0.5">💡</span>
+                    <div className="flex-1 text-sm text-gray-300">{rec}</div>
                   </div>
-                </div>
+                ))}
               </div>
             </GlassCard>
           </div>
@@ -198,4 +158,10 @@ export default function AnalyticsPage() {
       </div>
     </div>
   );
+}
+
+function gapColor(score: number) {
+  if (score >= 80) return 'text-red-400 bg-red-500/10 border-red-500/20';
+  if (score >= 60) return 'text-yellow-400 bg-yellow-500/10 border border-yellow-500/20';
+  return 'text-green-400 bg-green-500/10 border border-green-500/20';
 }

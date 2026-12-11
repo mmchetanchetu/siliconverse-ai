@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
 import { Code2, Play, Stop, Mic, MicOff, RefreshCw } from 'lucide-react';
-import { GlassCard } from '@/components/GlassCard';
 
 export default function AIAssistantPage() {
   const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; content: string }[]>([
@@ -64,12 +63,27 @@ export default function AIAssistantPage() {
                 Ask me anything about VLSI topics like Design Verification, RTL Design, Physical Design, Analog Layout, STA, DFT, FPGA, Embedded Systems, and Computer Architecture.
               </p>
             </div>
+            <div className="flex gap-2">
+              {levels.map((level) => (
+                <button
+                  key={level}
+                  onClick={() => setActiveLevel(level)}
+                  className={`px-3 py-1 rounded text-xs font-medium transition-all ${
+                    activeLevel === level
+                      ? 'bg-blue-500 text-navy-900'
+                      : 'bg-white/10 text-gray-400 hover:bg-white/5 hover:border-white/20 border border-white/10'
+                  }`}
+                >
+                  {level}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
             <GlassCard className="lg:col-span-4 p-6 h-[70vh] flex flex-col overflow-hidden">
               <div className="p-6 border-b border-white/10 flex items-center justify-between">
-                <h2 className="text-lg font-bold">Ask AI Assistant</h2>
+                <h2 className="text-lg font-bold">AI Assistant</h2>
                 <div className="flex gap-2">
                   {levels.map((level) => (
                     <button
@@ -119,13 +133,13 @@ export default function AIAssistantPage() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-                  placeholder="Ask about UVM, STA, RTL, Physical Design, Analog Layout..."
+                  placeholder="Ask about UVM, STA, RTL, Physical Design..."
                   className="flex-1 px-4 py-3 rounded-xl border border-white/10 bg-navy-800 text-white focus:ring-2 focus:ring-blue-500 outline-none"
                 />
                 <button
                   onClick={sendMessage}
                   disabled={!input.trim() || loading}
-                  className="px-6 py-3 bg-gradient-electric text-navy-900 font-bold rounded-lg hover:scale-[1.02] transition-all flex items-center gap-2"
+                  className="px-6 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all flex items-center gap-2"
                 >
                   <Send className="w-4 h-4" />
                 </button>
