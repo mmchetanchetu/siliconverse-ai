@@ -2,10 +2,17 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { completeChat } from '@/lib/llm';
+import { rateLimit } from '@/lib/rate-limit';
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  // Rate limit AI questions (20 per hour per user to control AI costs)
+  const { allowed, remaining } = await rateLimit(`ai:ask:${session.user?.id || 'anonymous'}`, 20, '60 s');
+  if (!allowed) {
+    return NextResponse.json({ error: 'Too many AI questions. Try again later.' }, { status: 429 });
+  }
 
   const { question, domain = 'general', experience_level = 'beginner' } = await req.json();
   if (!question) return NextResponse.json({ error: 'Question required' }, { status: 400 });

@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { completeChat } from '@/lib/llm';
+import { rateLimit } from '@/lib/rate-limit';
 
 export async function POST(
   req: Request,
@@ -10,6 +11,12 @@ export async function POST(
 ) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  // Rate limit answer submission (30 per hour per user)
+  const { allowed, remaining } = await rateLimit(`interview:answer:${session.user.id}`, 30, '60 s');
+  if (!allowed) {
+    return NextResponse.json({ error: 'Too many answer submissions. Try again later.' }, { status: 429 });
+  }
 
   const { question_id, answer_text, options_selected } = await req.json();
 
