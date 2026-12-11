@@ -14,7 +14,7 @@ const adminModules = [
 
 export default async function AdminPage() {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
+  if (!(session?.user as any)?.id) {
     return (
       <div className="min-h-screen bg-navy-900 text-white flex items-center justify-center">
         <div className="text-center">Admin access required.</div>
