@@ -15,6 +15,7 @@ model Profile {
   email             String?   @unique
   name              String?
   image             String?
+  passwordHash      String?
   domain            String?
   experienceLevel   String?
   careerGoals       String[]

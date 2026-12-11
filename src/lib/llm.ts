@@ -8,6 +8,26 @@ const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const HF_API_KEY = process.env.HF_API_KEY;
 const GROQ_MODEL = 'llama-3.1-8b-instant'; // Groq free tier
 const HF_EMBED_MODEL = 'sentence-transformers/all-MiniLM-L6-v2';
+const REQUEST_TIMEOUT_MS = 30000; // 30 second timeout
+
+/**
+ * Helper: fetch with timeout using AbortController
+ */
+async function fetchWithTimeout(
+  url: string,
+  options: RequestInit,
+  timeoutMs: number = REQUEST_TIMEOUT_MS
+): Promise<Response> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    return response;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
 
 /**
  * Chat completion via Groq (free, extremely fast)
@@ -22,7 +42,7 @@ export async function completeChat(
     return `[AI response (offline mode)]\n\n${userPrompt}\n\n(Add GROQ_API_KEY to .env.local for real AI responses)`;
   }
 
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const res = await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${GROQ_API_KEY}`,
@@ -62,7 +82,7 @@ export async function generateEmbedding(text: string): Promise<number[]> {
     return arr.map((v) => v / (norm || 1));
   }
 
-  const res = await fetch(
+  const res = await fetchWithTimeout(
     `https://api-inference.huggingface.co/pipeline/feature-extraction/${HF_EMBED_MODEL}`,
     {
       method: 'POST',

@@ -5,9 +5,22 @@ import { authOptions } from '@/lib/auth';
 import { getServerSession } from 'next-auth';
 
 export async function signUp(formData: FormData) {
-  // NextAuth credentials provider handles registration via signIn callback
-  // In this free demo, signup = sign in with credentials (auto-creates user if not exists via PrismaAdapter)
-  return { error: 'Use Sign In to create/access your account.' };
+  const email = formData.get('email') as string;
+  const password = formData.get('password') as string;
+  const fullName = formData.get('full_name') as string;
+
+  if (!email || !password || !fullName) {
+    return { error: 'Email, password, and full name are required' };
+  }
+
+  const res = await signIn('credentials', {
+    email,
+    password,
+    fullName,
+    redirect: false,
+  });
+  if (res?.error) return { error: res.error };
+  return { data: res };
 }
 
 export async function signInAction(formData: FormData) {
