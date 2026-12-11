@@ -1,11 +1,18 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
+import {
+  ok,
+  error,
+  created,
+  unauthorized,
+  internalError,
+} from '@/lib/api-response';
 
 export async function GET() {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!session?.user?.id) return unauthorized();
   const userId = (session as any).user.id;
 
   const roadmaps = await db.roadmap.findMany({
@@ -13,34 +20,49 @@ export async function GET() {
     include: { nodes: { include: { topic: true } } },
     orderBy: { createdAt: 'desc' },
   });
-  return NextResponse.json(roadmaps);
+
+  return ok(roadmaps);
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!session?.user?.id) return unauthorized();
   const userId = (session as any).user.id;
 
-  const { domain, experience_level, career_goal, topics = [] } = await req.json();
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return error('VALIDATION_ERROR', 'Invalid JSON body', 400);
+  }
 
-  const roadmap = await db.roadmap.create({
-    data: {
-      userId,
-      title: `${domain} Roadmap — ${experience_level}`,
-      domainId: domain || null,
-      experienceLevel: experience_level,
-      careerGoal: career_goal || null,
-      aiGenerated: true,
-      nodes: {
-        create: topics.map((t: string, i: number) => ({
-          topicId: t,
-          orderIndex: i,
-          status: i === 0 ? 'in_progress' : 'pending',
-        })),
+  const { domain, experience_level, career_goal, topics = [] } = body;
+
+  if (!experience_level || !['beginner', 'intermediate', 'senior', 'lead', 'architect'].includes(experience_level)) {
+    return error('VALIDATION_ERROR', 'Invalid experience level', 400);
+  }
+
+  try {
+    const roadmap = await db.roadmap.create({
+      data: {
+        userId,
+        domainId: domain || null,
+        experienceLevel: experience_level,
+        careerGoal: career_goal || null,
+        aiGenerated: true,
+        nodes: {
+          create: topics.map((t: string, i: number) => ({
+            topicId: t,
+            orderIndex: i,
+            status: i === 0 ? 'in_progress' : 'pending',
+          })),
+        },
       },
-    },
-    include: { nodes: { include: { topic: true } } },
-  });
+      include: { nodes: { include: { topic: true } } },
+    });
 
-  return NextResponse.json(roadmap, { status: 201 });
+    return created(roadmap);
+  } catch (err) {
+    return internalError(`Failed to create roadmap: ${err instanceof Error ? err.message : String(err)}`);
+  }
 }

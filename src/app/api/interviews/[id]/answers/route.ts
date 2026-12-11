@@ -1,30 +1,49 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { completeChat } from '@/lib/llm';
 import { rateLimit } from '@/lib/rate-limit';
+import {
+  ok,
+  error,
+  unauthorized,
+  rateLimited,
+  internalError,
+} from '@/lib/api-response';
+import { RATE_LIMIT_INTERVIEW_ANSWER } from '@/lib/constants';
 
 export async function POST(
-  req: Request,
+  req: NextRequest,
   { params }: { params: { id: string } }
 ) {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!session?.user?.id) return unauthorized();
   const userId = (session as any).user.id;
 
-  // Rate limit answer submission (30 per hour per user)
-  const { allowed, remaining } = await rateLimit(`interview:answer:${userId}`, 30, '60 s');
+  // Rate limit answer submission
+  const { allowed, remaining } = await rateLimit(`interview:answer:${userId}`, RATE_LIMIT_INTERVIEW_ANSWER, '60 s');
   if (!allowed) {
-    return NextResponse.json({ error: 'Too many answer submissions. Try again later.' }, { status: 429 });
+    return rateLimited(`Too many answer submissions. Limit: ${RATE_LIMIT_INTERVIEW_ANSWER} per hour.`);
   }
 
-  const { question_id, answer_text, options_selected } = await req.json();
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return error('VALIDATION_ERROR', 'Invalid JSON body', 400);
+  }
+
+  const { question_id, answer_text, options_selected } = body;
+
+  if (!question_id) {
+    return error('VALIDATION_ERROR', 'question_id is required', 400);
+  }
 
   const question = await db.interviewQuestion.findFirst({
-    where: { id: question_id, interviewId: params.id, interview: { userId: session.user.id } },
+    where: { id: question_id, interviewId: params.id, interview: { userId } },
   });
-  if (!question) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  if (!question) return error('NOT_FOUND', 'Question not found', 404);
 
   let ai_analysis: any = null;
   let score = 0;
@@ -46,7 +65,7 @@ export async function POST(
     },
   });
 
-  return NextResponse.json(updated);
+  return ok(updated);
 }
 
 async function gradeAnswer(question: string, answer: string, correctAnswer: string) {

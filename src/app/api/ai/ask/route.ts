@@ -1,22 +1,44 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { completeChat } from '@/lib/llm';
 import { rateLimit } from '@/lib/rate-limit';
+import {
+  ok,
+  error,
+  unauthorized,
+  rateLimited,
+  aiError,
+  internalError,
+} from '@/lib/api-response';
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!(session as any)?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!(session as any)?.user?.id) return unauthorized();
   const userId = (session as any).user.id;
 
-  // Rate limit AI questions (20 per hour per user to control AI costs)
+  // Rate limit AI questions
   const { allowed, remaining } = await rateLimit(`ai:ask:${userId}`, 20, '60 s');
   if (!allowed) {
-    return NextResponse.json({ error: 'Too many AI questions. Try again later.' }, { status: 429 });
+    return rateLimited(`Too many AI questions. Limit: 20 per hour.`);
   }
 
-  const { question, domain = 'general', experience_level = 'beginner' } = await req.json();
-  if (!question) return NextResponse.json({ error: 'Question required' }, { status: 400 });
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return error('VALIDATION_ERROR', 'Invalid JSON body', 400);
+  }
+
+  const { question, domain = 'general', experience_level = 'beginner' } = body;
+
+  if (!question || typeof question !== 'string') {
+    return error('VALIDATION_ERROR', 'question is required and must be a string', 400);
+  }
+
+  if (question.length > 2000) {
+    return error('VALIDATION_ERROR', 'Question must be under 2000 characters', 400);
+  }
 
   const systemPrompt = `You are an expert VLSI tutor. Answer the user's question at three levels: beginner, intermediate, industry. Domain: ${domain}. Experience: ${experience_level}. Provide ORIGINAL explanations only — never copy verbatim from sources. Return JSON with keys: beginner_explanation, intermediate_explanation, industry_explanation, real_world_use_cases, example_code, diagram_svg, key_concepts, suggested_followups, learning_plan.`;
 
@@ -33,8 +55,8 @@ export async function POST(req: Request) {
         key_concepts: [],
       };
     }
-    return NextResponse.json({ ...parsed, domain, experience_level });
+    return ok({ ...parsed, domain, experience_level });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return aiError(err.message || 'AI service error');
   }
 }

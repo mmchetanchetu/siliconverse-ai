@@ -1,21 +1,22 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { ok, error, unauthorized, notFound, internalError } from '@/lib/api-response';
 
 export async function GET(
-  req: Request,
+  req: NextRequest,
   { params }: { params: { id: string } }
 ) {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!session?.user?.id) return unauthorized();
   const userId = (session as any).user.id;
 
   const interview = await db.interview.findFirst({
     where: { id: params.id, userId },
     include: { questions: true },
   });
-  if (!interview) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  if (!interview) return notFound('Interview not found');
 
   const questions = interview.questions || [];
   const scored = questions.filter((q: any) => q.score !== null);
@@ -28,7 +29,7 @@ export async function GET(
     data: { totalScore: overall, status: 'completed', completedAt: new Date() },
   });
 
-  return NextResponse.json({
+  return ok({
     interview_id: interview.id,
     overall_score: overall,
     technical_accuracy: interview.technicalAccuracy,
