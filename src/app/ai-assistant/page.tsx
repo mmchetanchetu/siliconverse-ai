@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
 import { Code2, Play, Stop, Mic, MicOff, RefreshCw } from 'lucide-react';
@@ -9,7 +9,7 @@ export default function AIAssistantPage() {
   const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; content: string }[]>([
     {
       role: 'assistant',
-      content: "Hello! I'm SiliconVerse AI, your VLSI learning assistant. Ask me anything about VLSI topics like Design Verification, RTL Design, Physical Design, Analog Layout, STA, DFT, FPGA, and Embedded Systems. I can explain at beginner, intermediate, or industry level.",
+      content: 'Hello! I\'m SiliconVerse AI, your VLSI learning assistant. Ask me anything about VLSI topics like Design Verification, RTL Design, Physical Design, Analog Layout, STA, DFT, FPGA, and Embedded Systems. I can explain at beginner, intermediate, or industry level.',
     },
   ]);
   const [input, setInput] = useState('');

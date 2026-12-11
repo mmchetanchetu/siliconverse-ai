@@ -37,7 +37,7 @@ export async function POST(
   let score = 0;
 
   if (question.questionType === 'mcq') {
-    score = ((options_selected || []).includes(question.correctAnswer || '') ? 100 : 0);
+    score = (answerText === question.correctAnswer ? 100 : 0);
     ai_analysis = { correct: score === 100, expected: question.correctAnswer };
   } else {
     ai_analysis = await gradeAnswer(question.questionText, answer_text || '', question.correctAnswer || '');
@@ -47,7 +47,7 @@ export async function POST(
   const updated = await db.interviewQuestion.update({
     where: { id: questionId },
     data: {
-      userAnswer: answer_text || null,
+      user_answer: answer_text || null,
       aiAnalysis: ai_analysis,
       score,
     },
