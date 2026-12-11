@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
+import {
+  ok,
+  error,
+  unauthorized,
+  internalError,
+} from '@/lib/api-response';
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -9,7 +15,7 @@ export async function GET(req: NextRequest) {
   const userId = (session as any).user.id;
 
   try {
-    const interviews = await db.interview.findMany({
+    const interviews = await db.interviews.findMany({
       where: { user_id: userId },
       orderBy: { started_at: 'desc' },
       take: 20,
@@ -25,60 +31,36 @@ export async function POST(req: NextRequest) {
   if (!(session as any)?.user?.id) return unauthorized();
   const userId = (session as any).user.id;
 
-  const { domain, experience_level, company, interview_type = 'mixed', question_count = 10 } =
-    await req.json();
+  let body;
+  try { body = await req.json(); } catch {
+    return error('VALIDATION_ERROR', 'Invalid JSON body', 400);
+  }
+
+  const { domain, experience_level, question_count = 5 } = body;
 
   try {
-    const interview = await db.interview.create({
+    const questions = await generateQuestions(domain, experience_level, question_count);
+
+    const interview = await db.interviews.create({
       data: {
         user_id: userId,
         domain_id: domain,
         experience_level,
-        company,
-        interview_type,
         status: 'in_progress',
+      },
+      include: {
+        questions: true,
       },
     });
 
-    // Generate questions dynamically based on domain
-    const domainTopics: Record<string, string[]> = {
-      design-verification: ['UVM', 'Assertions', 'Coverage', 'SystemVerilog', 'Formal Verification'],
-      rtl-design: ['FSM Design', 'Clock Domain Crossing', 'Pipeline Design', 'Low Power'],
-      physical-design: ['Floorplanning', 'Placement', 'CTS', 'Routing', 'STA', 'Signoff'],
-      analog-layout: ['Matching Techniques', 'Common Centroid', 'Guard Rings', 'LVS', 'DRC'],
-      analog-design: ['Op-Amps', 'Bandgap', 'PLL', 'ADC/DAC'],
-      digital-design: ['Combinational Logic', 'Sequential Logic', 'Arithmetic', 'Memory'],
-      sta: ['Setup/Hold Timing', 'Clock Uncertainty', 'OCV', 'ECO'],
-      dft: ['Scan', 'ATPG', 'BIST', 'Boundary Scan'],
-      fpga: ['FPGA Architecture', 'Synthesis', 'Implementation', 'Timing Closure'],
-      embedded: ['ARM Architecture', 'RTOS', 'Bare Metal'],
-      architecture: ['Pipelining', 'Cache Coherency', 'Branch Prediction', 'Memory Hierarchy'],
-      soc: ['Interconnect', 'Power Management', 'Verification Flow'],
-      lowpower: ['UPF', 'CPF', 'Power Aware Verification'],
-      emulation: ['Emulators', 'FPGA Prototyping', 'Hybrid Verification'],
-      linux: ['Bash', 'Tcl', 'Perl', 'Make'],
-      python: ['Regression', 'Data Analysis', 'Flow Automation'],
-      'ai-semiconductor': ['ML for EDA', 'AI-Driven Verification', 'Neural Network Accelerators'],
-    };
-
-    const domainTopicsList = domainTopics[domain] || ['General Knowledge'];
-    const randomQuestionCount = Math.min(question_count, domainTopicsList.length);
-    const questions = domainTopicsList.map((topic, index) => ({
-      question_text: `What is ${topic}?`,
-      question_type: 'descriptive',
-      difficulty: 'intermediate',
-      correct_answer: 'See explanation',
-      order_index: i,
-    }));
-
-    const newQuestions = await db.interviewQuestion.createMany({
+    await db.interview_questions.createMany({
       data: questions.map((q, i) => ({
         interview_id: interview.id,
         question_text: q.question,
-        question_type: q.question_type,
+        question_type: q.type,
         difficulty: 'intermediate',
-        correct_answer: q.correct_answer || null,
-        options: null,
+        correct_answer: q.correct_answer || '',
+        options: q.options || [],
         order_index: i,
       })),
     });
@@ -87,4 +69,28 @@ export async function POST(req: NextRequest) {
   } catch (err: any) {
     return internalError(`Failed to create interview: ${err.message}`);
   }
+}
+
+async function generateQuestions(domain: string, level: string, count: number) {
+  const questionTemplates: Record<string, any[]> = {
+    'design-verification': [
+      { question: 'What is a UVM sequencer?', type: 'mcq', options: ['A driver', 'A sequencer that controls stimulus', 'A monitor', 'A scoreboard'], correct_answer: 'A sequencer that controls stimulus' },
+      { question: 'What is the purpose of assertions in DV?', type: 'descriptive', correct_answer: 'Assertions verify design behavior against specifications at runtime.' },
+    ],
+    'rtl-design': [
+      { question: 'What is clock domain crossing?', type: 'descriptive', correct_answer: 'CDC is the process of transferring data between different clock domains.' },
+    ],
+    'sta': [
+      { question: 'What is setup violation?', type: 'descriptive', correct_answer: 'Setup violation occurs when data arrives too late at the capture flop before the clock edge.' },
+    ],
+    'analog-layout': [
+      { question: 'What is common centroid layout?', type: 'descriptive', correct_answer: 'Common centroid is a layout technique used to match devices by symmetry.' },
+    ],
+    'fpga': [
+      { question: 'What is an FPGA?', type: 'mcq', options: ['Field Programmable Gate Array', 'Fixed Programming Gate Array', 'Flexible Programmable Gate', 'Fast Processing Gate Array'], correct_answer: 'Field Programmable Gate Array' },
+    ],
+  };
+
+  const domainQuestions = questionTemplates[domain] || questionTemplates['design-verification'];
+  return questions.slice(0, Math.min(count, questionTemplates[domain].length || questionTemplates['design-verification'].length));
 }

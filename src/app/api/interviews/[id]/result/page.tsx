@@ -17,13 +17,13 @@ export async function GET(
   if (!(session as any)?.user?.id) return unauthorized();
   const userId = (session as any).user.id;
 
-  const interview = await db.interview.findUnique({
+  const interview = await db.interviews.findUnique({
     where: { id: params.id },
-    include: { interview_questions: true },
+    include: { questions: true },
   });
   if (!interview) return error('NOT_FOUND', 'Interview not found', 404);
 
-  const questions = interview.interview_questions || [];
+  const questions = interview.questions || [];
   const scored = questions.filter((q: any) => q.score !== null);
   const overall = scored.length > 0
     ? Math.round(scored.reduce((sum: number, q: any) => sum + (q.score || 0), 0) / scored.length)

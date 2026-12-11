@@ -28,7 +28,7 @@ export async function POST(
     return error('VALIDATION_ERROR', 'questionId is required', 400);
   }
 
-  const question = await db.interviewQuestion.findFirst({
+  const question = await db.interview_questions.findFirst({
     where: { id: questionId, interviewId: params.id, interview: { userId } },
   });
   if (!question) return error('NOT_FOUND', 'Question not found', 404);
@@ -37,14 +37,14 @@ export async function POST(
   let score = 0;
 
   if (question.questionType === 'mcq') {
-    score = (answerText === question.correctAnswer ? 100 : 0);
+    score = (options_selected || []).includes(question.correctAnswer || '') ? 100 : 0;
     ai_analysis = { correct: score === 100, expected: question.correctAnswer };
   } else {
     ai_analysis = await gradeAnswer(question.questionText, answer_text || '', question.correctAnswer || '');
     score = ai_analysis.score || 0;
   }
 
-  const updated = await db.interviewQuestion.update({
+  const updated = await db.interview_questions.update({
     where: { id: questionId },
     data: {
       user_answer: answer_text || null,
