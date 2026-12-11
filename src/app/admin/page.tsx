@@ -23,7 +23,7 @@ export default async function AdminPage() {
   }
 
   // Check if user is admin (enterprise tier)
-  const isAdmin = (session.user as any)?.subscriptionTier === 'enterprise';
+  const isAdmin = ((session as any)?.user?.subscriptionTier === 'enterprise');
   if (!isAdmin) {
     return (
       <div className="min-h-screen bg-navy-900 text-white flex items-center justify-center">
