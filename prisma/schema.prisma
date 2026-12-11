@@ -103,6 +103,9 @@ model LearningContent {
   sourceRefs     String[]
   viewsCount     Int      @default(0)
   rating         Float    @default(0)
+  reviewStatus   String   @default("pending")
+  reviewNotes    String?
+  publishedAt    DateTime?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 }
