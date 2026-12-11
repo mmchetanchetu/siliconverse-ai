@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
 import { SkillRadar } from '@/components/SkillRadar';
-import { Activity, Flame, Target, TrendingUp, AlertTriangle } from 'lucide.react';
+import { Activity, Flame, Target, TrendingUp, AlertTriangle, Rocket } from 'lucide-react';
 
 export default function AnalyticsPage() {
   const skillData = [
@@ -159,3 +159,4 @@ function gapColor(score: number) {
   if (score >= 60) return 'text-yellow-400 bg-yellow-500/10 border border-yellow-500/20';
   return 'text-green-400 bg-green-500/10 border border-green-500/20';
 }
+

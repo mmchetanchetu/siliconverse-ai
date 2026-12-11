@@ -7,3 +7,4 @@ export function GlassCard({ className, children }: { className?: string; childre
     </div>
   );
 }
+

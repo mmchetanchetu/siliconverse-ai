@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Search, Code, Play, TrendingUp, CheckCircle, Filter } from 'lucide.react';
+import { Search, Code, Play, TrendingUp, CheckCircle, Filter } from 'lucide-react';
 
 interface Question {
   id: string;
@@ -248,3 +248,4 @@ endmodule`,
     </div>
   );
 }
+

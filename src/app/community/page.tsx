@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Search, MessageCircle, Users, Award, TrendingUp, SearchIcon } from 'lucide.react';
+import { Search, MessageCircle, Users, Award, TrendingUp, SearchIcon } from 'lucide-react';
 
 interface Post {
   id: string;
@@ -201,3 +201,4 @@ export default function CommunityPage() {
     </div>
   );
 }
+

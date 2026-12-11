@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
 import { SkillRadar } from '@/components/SkillRadar';
-import { Activity, Flame, Target, TrendingUp, Rocket, AlertTriangle } from 'lucide.react';
+import { Activity, Flame, Target, TrendingUp, Rocket, AlertTriangle } from 'lucide-react';
 
 interface SkillData {
   domain: string;
@@ -202,3 +202,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+

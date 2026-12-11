@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { ArrowRight, ChevronLeft, GraduationCap, Briefcase, Rocket } from 'lucide.react';
+import { ArrowRight, ChevronLeft, GraduationCap, Briefcase, Rocket } from 'lucide-react';
 
 interface OnboardingStep {
   id: number;
@@ -246,3 +246,4 @@ export default function OnboardingPage() {
     </div>
   );
 }
+

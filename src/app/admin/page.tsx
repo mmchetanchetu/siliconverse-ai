@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Users, BarChart3, Search, AlertTriangle, TrendingUp, Mail, Rocket, Bell, UsersIcon } from 'lucide.react';
+import { Users, BarChart3, Search, AlertTriangle, TrendingUp, Mail, Rocket, Bell, Star, UsersIcon } from 'lucide-react';
 
 const adminModules = [
   { id: 'users', label: 'Users', icon: Users, desc: 'User management & engagement' },
@@ -86,7 +86,7 @@ export default function AdminPage() {
             <GlassCard className="p-6 hover:border-blue-500/50 transition-all cursor-pointer group">
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
-                  <h4 className="font-bold text-white mb-1">Content Gaps</h3>
+                  <h4 className="font-bold text-white mb-1">Content Gaps</h4>
                   <div className="text-xs text-gray-400">Topics with high demand and low content supply</div>
                 </div>
                 <span className="text-xs font-bold text-blue-400 bg-blue-500/10 px-2 py-1 rounded">{contentGaps.length}</span>
@@ -119,3 +119,4 @@ function gapColor(score: number) {
   if (score >= 60) return 'text-yellow-400 bg-yellow-500/10 border border-yellow-500/20';
   return 'text-green-400 bg-green-500/10 border border-green-500/20';
 }
+

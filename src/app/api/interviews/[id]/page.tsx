@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
 import { VoiceRecorder } from '@/components/VoiceRecorder';
-import { ChevronRight, X, CheckCircle, Loader2 } from 'lucide.react';
+import { ChevronRight, X, CheckCircle, Loader2 } from 'lucide-react';
 
 export default function InterviewPage({ params }: { params: { id: string } }) {
   const [interview, setInterview] = useState<any>(null);

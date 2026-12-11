@@ -17,3 +17,4 @@ export function SkillRadar({ data }: { data: { domain: string; score: number }[]
     </div>
   );
 }
+

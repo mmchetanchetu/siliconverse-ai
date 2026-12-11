@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Award, Certificate, CheckCircle, Document, ArrowRight, Shield } from 'lucide.react';
+import { Award, Certificate, CheckCircle, Document, ArrowRight, Shield } from 'lucide-react';
 
 interface Certification {
   id: string;
@@ -252,3 +252,4 @@ function VerifyIcon() {
     </svg>
   );
 }
+

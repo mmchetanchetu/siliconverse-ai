@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Search, BookOpen, Code, GraduationCap, Play, ChevronRight } from 'lucide.react';
+import { Search, BookOpen, Code, GraduationCap, Play, ChevronRight } from 'lucide-react';
 
 interface Domain {
   id: string;
@@ -474,3 +474,4 @@ export default function LearningHubPage() {
     </div>
   );
 }
+

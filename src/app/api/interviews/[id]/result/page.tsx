@@ -2,12 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
-import {
-  ok,
-  error,
-  unauthorized,
-  internalError,
-} from '@/lib/api-response';
 
 export async function GET(
   req: NextRequest,
@@ -17,7 +11,7 @@ export async function GET(
   if (!(session as any)?.user?.id) return unauthorized();
   const userId = (session as any).user.id;
 
-  const interview = await db.interviews.findUnique({
+  const interview = await db.interview.findUnique({
     where: { id: params.id },
     include: { questions: true },
   });

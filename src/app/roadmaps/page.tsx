@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Rocket, CheckCircle, Clock, RefreshCw, Play, Bug, Layers, Target } from 'lucide.react';
+import { Rocket, CheckCircle, Clock, RefreshCw, Play, Bug, Layers, Target } from 'lucide-react';
 
 interface RoadmapNode {
   id: string;
@@ -276,3 +276,4 @@ export default function RoadmapsPage() {
     </div>
   );
 }
+

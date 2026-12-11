@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { FileText, Upload, Target, TrendingUp, AlertTriangle } from 'lucide.react';
+import { FileText, Upload, Target, TrendingUp, AlertTriangle } from 'lucide-react';
 
 export default function ResumePage() {
   const [atsScore, setAtsScore] = useState(0);
@@ -118,3 +118,4 @@ export default function ResumePage() {
     </div>
   );
 }
+

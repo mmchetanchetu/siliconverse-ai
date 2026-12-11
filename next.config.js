@@ -15,6 +15,7 @@ const nextConfig = {
     }
     return config;
   },
+  transpilePackages: ['next-auth'],
 };
 
 module.exports = nextConfig;

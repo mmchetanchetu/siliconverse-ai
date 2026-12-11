@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Code2, Play, Stop, Mic, MicOff, RefreshCw } from 'lucide-react';
+import { Code2, Play, Stop, Mic, MicOff, RefreshCw, Send } from 'lucide-react';
 
 export default function AIAssistantPage() {
   const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; content: string }[]>([
@@ -151,3 +151,4 @@ export default function AIAssistantPage() {
     </div>
   );
 }
+

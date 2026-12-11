@@ -152,3 +152,4 @@ export function VoiceRecorder({ onSubmit }: { onSubmit: (audioUrl: string) => vo
     </div>
   );
 }
+

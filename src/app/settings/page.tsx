@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Save, User, Mail, Lock, Shield, Palette, Globe, Info } from 'lucide.react';
+import { Save, User, Mail, Lock, Shield, Palette, Globe, Info } from 'lucide-react';
 
 export default function SettingsPage() {
   const [user, setUser] = useState({
@@ -259,3 +259,4 @@ export default function SettingsPage() {
     </div>
   );
 }
+

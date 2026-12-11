@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Code2, Play, Bug, CheckCircle, XCircle, ArrowRight, Info } from 'lucide.react';
+import { Code2, Play, Bug, CheckCircle, XCircle, ArrowRight, Info } from 'lucide-react';
 
 interface QuestionCardProps {
   question: {
@@ -135,3 +135,4 @@ export default function QuestionCard({
     </div>
   );
 }
+
