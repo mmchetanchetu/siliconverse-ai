@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
         status: 'in_progress',
       },
       include: {
-        interview_questions: true,
+        questions: true,
       },
     });
 
