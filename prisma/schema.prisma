@@ -245,6 +245,35 @@ model SkillScore {
   updatedAt DateTime @updatedAt
 }
 
+model LayoutSubmission {
+  id          String   @id @default(cuid())
+  userId      String
+  user        Profile  @relation(fields: [userId], references: [id])
+  challengeId String
+  challenge   LayoutChallenge? @relation(fields: [challengeId], references: [id])
+  layoutElements Json?
+  timeSpent     Int?
+  score         Float?
+  passed        Boolean   @default(false)
+  feedback      String?
+  aiAnalysis    Json?
+  xpEarned      Int       @default(0)
+  createdAt     DateTime @default(now())
+}
+
+model LayoutChallenge {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  domain      String
+  difficulty  String
+  xp          Int
+  requirements Json?
+  drcRules    Json?
+  createdAt   DateTime @default(now())
+}
+
+
 model CommunityPost {
   id          String   @id @default(cuid())
   userId      String
