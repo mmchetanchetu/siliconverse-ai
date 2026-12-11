@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import { useState } from 'react';
 import { Menu, X, GraduationCap, Briefcase, Users, BarChart3, Settings, Mic } from 'lucide-react';

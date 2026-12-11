@@ -47,21 +47,11 @@ export default function AuthPage() {
           <div className="mt-6 text-center text-sm text-gray-400">
             {mode === 'signin' ? (
               <>Don't have an account?{' '}
-                <button
-                  onClick={() => setMode('signup')}
-                  className="text-blue-400 hover:text-blue-300 font-medium"
-                >
-                  Sign up
-                </button>
+                <button onClick={() => setMode('signup')} className="text-blue-400 hover:text-blue-300 font-medium">Sign up</button>
               </>
             ) : (
               <>Already have an account?{' '}
-                <button
-                  onClick={() => setMode('signin')}
-                  className="text-blue-400 hover:text-blue-300 font-medium"
-                >
-                  Sign in
-                </button>
+                <button onClick={() => setMode('signin')} className="text-blue-400 hover:text-blue-300 font-medium">Sign in</button>
               </>
             )}
           </div>
