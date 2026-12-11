@@ -7,8 +7,6 @@ import { SkillRadar } from '@/components/SkillRadar';
 import { Activity, Flame, Target, TrendingUp, AlertTriangle } from 'lucide.react';
 
 export default function AnalyticsPage() {
-  const [activeTab, setActiveTab] = useState<'overview' | 'skill-gaps' | 'interview-performance'>('overview');
-
   const skillData = [
     { domain: 'Design Verification', score: 85 },
     { domain: 'RTL Design', score: 72 },
@@ -45,7 +43,7 @@ export default function AnalyticsPage() {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-white mb-2">Progress Analytics</h1>
+              <h1 className="text-3xl font-bold mb-2">Progress Analytics</h1>
               <p className="text-gray-400">
                 Track your learning progress, identify weak areas, and get AI-powered recommendations to improve your VLSI skills.
               </p>
@@ -103,12 +101,10 @@ export default function AnalyticsPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <GlassCard className="lg:col-span-2 p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="font-bold text-white mb-4 flex items-center gap-2">
-                  <SkillRadar className="w-5 h-5 text-blue-400 mr-2" />
-                  Skill Radar
-                </h3>
-              </div>
+              <h3 className="font-bold text-white mb-4 flex items-center gap-2">
+                <SkillRadar className="w-5 h-5 text-blue-400" />
+                Skill Radar
+              </h3>
               <div className="h-[300px]">
                 <SkillRadar data={skillData} />
               </div>
@@ -120,20 +116,18 @@ export default function AnalyticsPage() {
                 Weak Areas
               </h3>
               <div className="space-y-3">
-                {weakAreas.map((area, i) => (
-                  <div key={i} className="p-3 rounded-lg border border-white/10 text-sm">
-                    <div className="flex items-start gap-3 mb-2">
-                      <div className="flex-1">
-                        <div className="font-medium text-white">{area.domain}</div>
-                        <div className="text-xs text-gray-400">{area.experience_level}</div>
-                      </div>
-                      <span className={`text-xs font-bold ${getGapColor(area.score)}`}>
-                        {area.score}
-                      </span>
+                {weakAreas.map((area) => (
+                  <div key={area.domain} className="flex items-start gap-3 p-3 rounded-lg border border-white/10">
+                    <div className="flex-1">
+                      <div className="font-medium text-white">{area.domain}</div>
+                      <div className="text-xs text-gray-400">{area.experience_level}</div>
                     </div>
-                    <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden mb-1">
-                      <div className="h-full bg-red-500/30 rounded-full" style={{ width: `${(area.score / 100) * 100}%` }} />
-                    </div>
+                    <span className={`text-xs font-bold ${getGapColor(area.score)}`}>
+                      {area.score}
+                    </span>
+                  </div>
+                  <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden mb-1">
+                    <div className="h-full bg-red-500/30 rounded-full" style={{ width: `${area.score}%` }} />
                   </div>
                 ))}
               </div>

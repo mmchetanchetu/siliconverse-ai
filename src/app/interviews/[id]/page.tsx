@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
 import { VoiceRecorder } from '@/components/VoiceRecorder';
 import { ChevronRight, X, CheckCircle, Loader2, Timer, Mic, Bug, Play } from 'lucide.react';
-import { Question, Interview } from '@/types';
+import { Interview } from '@/types';
 
 export default function InterviewPage({ params }: { params: { id: string } }) {
   const [interview, setInterview] = useState<Interview | null>(null);
@@ -64,7 +64,7 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
     setVoiceBlob(blob);
     const formData = new FormData();
     formData.append('audio', blob, 'answer.webm');
-    formData.append('question_id', currentQuestion!.id);
+    formData.append('question_id', currentQuestion.id);
 
     setSubmitting(true);
     fetch(`/api/interviews/${params.id}/voice`, {
@@ -91,7 +91,7 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
           setCurrentIndex((i) => i + 1);
         }
       })
-      .catch((err) => {
+      .catch((err: any) => {
         alert(err.message || 'Voice submission failed');
       })
       .finally(() => setSubmitting(false));
@@ -113,203 +113,86 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
         <Topbar />
         <div className="lg:pl-64 pt-6 pb-12 px-6">
           <div className="max-w-3xl mx-auto">
-            <div className="flex flex-col items-center justify-center py-20">
-              <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-6">
-                <CheckCircle className="w-8 h-8 text-green-400" />
+            <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+              <div>
+                <h1 className="text-3xl font-bold mb-2">Interview Results</h1>
+                <p className="text-gray-400">Your detailed performance breakdown.</p>
               </div>
-              <h1 className="text-3xl font-bold text-white mb-4">Interview Complete!</h1>
-              <p className="text-gray-400 mb-8">You've completed all questions.</p>
-              <GlassCard className="p-8 text-center">
-                <div className="text-4xl font-bold text-green-400 mb-4">Score: {interview.total_score}/100</h2>
-                <p className="text-gray-400">Technical: {interview.technical_accuracy || 0}/100</p>
-                <p className="text-gray-400">Completeness: {interview.completeness || 0}/100</p>
-                <p className="text-gray-400">Confidence: {interview.confidence || 0}/100</p>
-                <p className="text-gray-400">Communication: {interview.communication || 0}/100</p>
-              </div>
-              <button
-                onClick={() => window.location.href = '/dashboard'}
-                className="mt-8 px-8 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all"
-              >
-                Back to Dashboard
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const q = currentQuestion;
-
-  return (
-    <div className="min-h-screen bg-navy-900 text-white">
-      <Navigation />
-      <Topbar />
-      <div className="lg:pl-64 pt-6 pb-12 px-6">
-        <div className="max-w-4xl mx-auto">
-          {/* Progress */}
-          <div className="mb-6">
-            <div className="flex justify-between text-sm text-gray-400 mb-2">
-              <span>Question {currentIndex + 1} of {totalQuestions}</span>
-              <span>{Math.round(progress)}%</span>
-            </div>
-            <div className="w-full h-3 bg-white/10 rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-electric rounded-full" style={{ width: `${progress}%` }} />
             </div>
           </div>
 
-          {/* Question Card */}
-          <GlassCard className="p-8 min-h-[500px]">
-            <div className="flex items-start justify-between mb-6">
-              <span className={`text-xs px-2 py-1 rounded font-medium ${
-                q.question_type === 'mcq' ? 'bg-blue-500/20 text-blue-400 border border-blue-500/20' :
-                q.question_type === 'voice' ? 'bg-green-500/20 text-green-400 border border-green-500/20' :
-                q.question_type === 'debugging' ? 'bg-purple-500/20 text-purple-400 border border-purple-500/20' :
-                'bg-white/10 text-gray-400 border border-white/10'
-              }`}>
-                {q.question_type?.toUpperCase()}
-              </span>
-              <span className="text-xs font-bold text-gray-300">
-                {q.difficulty?.charAt(0).toUpperCase() + q.difficulty.slice(1)}
-              </span>
+          <GlassCard className="p-10 text-center mb-10">
+            <div className="flex items-center justify-center gap-4 mb-6">
+              <div className="text-6xl font-bold text-blue-400">{interview.total_score}</div>
+              <div className="text-xs font-medium text-gray-500">/ 100</div>
             </div>
-            <h2 className="text-2xl font-bold text-white mb-6 leading-relaxed">
-              {q.question_text}
-            </h2>
+            <p className="text-lg text-gray-300 mb-4">Interview completed.</p>
+          </div>
 
-            {/* Question Type Rendering */}
-            {q.question_type === 'mcq' && q.options && (
-              <div className="space-y-3">
-                {q.options.map((opt, i) => (
-                  <button
-                    key={i}
-                    onClick={() => submitAnswer(opt)}
-                    className={`w-full text-left px-6 py-4 rounded-xl border transition-all text-left ${
-                      q.user_answer === opt
-                        ? 'bg-blue-500/20 border-blue-500 text-blue-400'
-                        : 'border-white/10 text-gray-300 hover:bg-white/5 hover:border-white/20'
-                    }`}
-                  >
-                    {String.fromCharCode(65 + i)}. {opt}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {q.question_type === 'voice' && (
-              <div className="p-6 bg-white/5 rounded-xl border border-white/10">
-                <h4 className="font-semibold text-white mb-4 flex items-center gap-2">
-                  <Mic className="w-5 h-5 text-green-400" />
-                  Voice Response
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+            <GlassCard className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <CheckCircle className="w-5 h-5 text-green-400" />
+                  <span className="font-medium text-white">Technical Accuracy</span>
                 </div>
-                {voiceBlob ? (
-                  <button
-                    onClick={() => {
-                      const formData = new FormData();
-                      formData.append('audio', voiceBlob, 'answer.webm');
-                      formData.append('question_id', q.id);
-                      fetch(`/api/interviews/${params.id}/voice`, {
-                        method: 'POST',
-                        body: formData,
-                      })
-                        .then((res) => res.json())
-                        .then((data) => {
-                          setInterview((prev) => {
-                            if (!prev) return prev;
-                            return {
-                              ...prev,
-                              interview_questions: prev.interview_questions.map((q) =>
-                                q.id === currentQuestion!.id
-                                  ? { ...q, user_answer: data.transcript, score: data.score, ai_analysis: data.ai_analysis }
-                                  : q
-                              ),
-                            };
-                          });
-
-                          if (isLast) {
-                            setShowResult(true);
-                          } else {
-                            setCurrentIndex((i) => i + 1);
-                          }
-                          setVoiceBlob(null);
-                        })
-                        .catch((err) => {
-                          alert(err.message || 'Voice submission failed');
-                        });
-                    }
-                    className="w-full py-4 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all flex items-center justify-center gap-2"
-                  >
-                    <Play className="w-5 h-5 mr-2" />
-                    Submit Voice Recording
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => setVoiceBlob(null)} // placeholder for voice recorder trigger
-                    className="w-full py-4 border border-white/10 bg-navy-800/50 text-white font-bold rounded-xl hover:bg-white/5 transition-all flex items-center justify-center gap-2"
-                  >
-                    <Mic className="w-5 h-5 mr-2" />
-                    Record Voice Answer
-                  </button>
-                )}
+                <span className="text-2xl font-bold text-green-400">{interview.technical_accuracy || 0}</span>
               </div>
-            )}
-
-            {!q.question_type.startsWith('voice') && q.question_type !== 'mcq' && (
-              <div className="mt-4">
-                <textarea
-                  className="w-full min-h-[200px] px-4 py-3 rounded-xl border border-white/10 bg-navy-800 text-white focus:ring-2 focus:ring-blue-500 outline-none resize-none"
-                  placeholder="Type your answer here..."
-                  onChange={(e) => {
-                    // Store in local state or submit directly
-                  }}
-                />
-                <div className="mt-4 flex gap-3">
-                  <button
-                    onClick={() => submitAnswer((document.getElementsByTagName('textarea')[0] as HTMLTextAreaElement).value)}
-                    disabled={submitting}
-                    className={`flex-1 py-3 rounded-xl font-semibold transition-all ${
-                      submitting ? 'opacity-50 cursor-not-allowed' : 'bg-gradient-electric text-navy-900 hover:scale-[1.02]'
-                    }`}
-                  >
-                    {submitting ? 'Submitting...' : 'Submit Answer'}
-                  </button>
+              <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-blue-500 to-green-400 rounded-full" style={{ width: `${interview.technical_accuracy || 0}%` }} />
+              </div>
+            </div>
+            <GlassCard className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-blue-400" />
+                  <span className="font-medium text-white">Completeness</span>
                 </div>
+                <span className="text-2xl font-bold text-blue-400">{interview.completeness || 0}</span>
               </div>
-            )}
-          </GlassCard>
+              <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-blue-500 to-green-400 rounded-full" style={{ width: `${interview.completeness || 0}%` }} />
+              </div>
+            </div>
+            <GlassCard className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <Confidence className="w-5 h-5 text-blue-400" />
+                  <span className="font-medium text-white">Confidence</span>
+                </div>
+                <span className="text-2xl font-bold text-blue-400">{interview.confidence || 0}</span>
+              </div>
+              <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-blue-500 to-green-400 rounded-full" style={{ width: `${interview.confidence || 0}%` }} />
+              </div>
+            </div>
+            <GlassCard className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <Target className="w-5 h-5 text-blue-400" />
+                  <span className="font-medium text-white">Communication</span>
+                </div>
+                <span className="text-2xl font-bold text-blue-400">{interview.communication || 0}</span>
+              </div>
+              <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-blue-500 to-green-400 rounded-full" style={{ width: `${interview.communication || 0}%` }} />
+              </div>
+            </div>
+          </div>
 
-          {/* Navigation Controls */}
-          <div className="mt-8 flex justify-between items-center">
-            {currentIndex > 0 && (
-              <button
-                onClick={() => setCurrentIndex((i) => i - 1)}
-                className="px-6 py-3 border border-white/10 bg-navy-800/50 text-gray-300 rounded-xl hover:bg-white/5 transition-all flex items-center gap-2"
-              >
-                <X className="w-4 h-4 mr-2" />
-                Previous
-              </button>
-            )}
-            {!isLast && (
-              <button
-                onClick={() => setCurrentIndex((i) => i + 1)}
-                disabled={!currentQuestion?.user_answer && currentQuestion?.question_type !== 'voice'}
-                className="px-8 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.02] transition-all flex items-center gap-2"
-              >
-                Next <ChevronRight className="w-4 h-4 ml-2" />
-              </button>
-            )}
-            {isLast && (
-              <button
-                onClick={() => setCurrentIndex((i) => i + 1)}
-                disabled={!currentQuestion?.user_answer && currentQuestion?.question_type !== 'voice'}
-                className="px-8 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.02] transition-all flex items-center gap-2"
-              >
-                Finish <ChevronRight className="w-4 h-4 ml-2" />
-              </button>
-            )}
+          <div className="mt-8 flex gap-3">
+            <button className="flex-1 py-4 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all flex items-center justify-center gap-2">
+              <ArrowRight className="w-4 h-4 mr-2" /> Take Another Interview
+            </button>
+            <button className="flex-1 py-4 border border-white/10 bg-navy-800/50 text-white font-bold rounded-xl hover:bg-white/5 transition-all flex items-center justify-center gap-2">
+              <ArrowRight className="w-4 h-4 mr-2" />
+              View Roadmap
+            </button>
           </div>
         </div>
       </div>
     </div>
   );
 }
+
+export default InterviewPage;
