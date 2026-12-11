@@ -32,12 +32,15 @@ async function main() {
     { name: 'AI for Semiconductor Engineering', slug: 'ai-semiconductor', color: '#4ade80', icon: '🤖', description: 'ML for EDA, AI-Driven Verification, LLM for Chip Design' },
   ];
 
+  // Capture created domains with their IDs
+  const domainMap = new Map<string, string>();
   for (const d of domains) {
-    await db.domain.upsert({
+    const created = await db.domain.upsert({
       where: { slug: d.slug },
       update: {},
       create: d,
     });
+    domainMap.set(d.slug, created.id);
   }
   console.log(`✅ ${domains.length} domains created`);
 
@@ -58,18 +61,20 @@ async function main() {
     'lowpower': ['UPF (Unified Power Format)', 'CPF (Common Power Format)', 'Power Aware Verification', 'Power Intent', 'Multi-VT Design', 'Clock Gating Verification'],
     'emulation': ['Emulators (Palladium/Zebu)', 'FPGA Prototyping', 'Hybrid Verification', 'Software Bring-up on Emulator', 'Emulation Debug'],
     'linux': ['Linux Basics for VLSI', 'Bash Scripting', 'Tcl Scripting', 'Perl for Automation', 'Make & Build Systems', 'Version Control (Git)'],
-    'python': ['Python for VLSI Automation', 'Regression Management', 'Data Analysis (Pandas/NumPy)', 'Flow Automation', 'API Integration', 'Testbench Scripting'],
+    'python': ['Python Automation for VLSI', 'Regression Management', 'Data Analysis (Pandas/NumPy)', 'Flow Automation', 'API Integration', 'Testbench Scripting'],
     'ai-semiconductor': ['ML for EDA Tools', 'AI-Driven Verification', 'LLM for Chip Design', 'Neural Network Accelerators', 'AI for Physical Design', 'AI for Test & DFT'],
   };
 
   for (const domain of domains) {
+    const domainId = domainMap.get(domain.slug);
+    if (!domainId) continue;
     const topics = topicMap[domain.slug] || [];
     for (let i = 0; i < topics.length; i++) {
       await db.topic.upsert({
         where: { slug: `${domain.slug}-${i + 1}` },
         update: {},
         create: {
-          domainId: domain.id,
+          domainId,
           name: topics[i],
           slug: `${domain.slug}-${i + 1}`,
           description: `Learn ${topics[i]} in ${domain.name}`,
