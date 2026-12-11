@@ -1,6 +1,6 @@
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { FileText, Target } from 'lucide.react';
+import { FileText, Target } from 'lucide-react';
 
 export default function ResumePage() {
   return (

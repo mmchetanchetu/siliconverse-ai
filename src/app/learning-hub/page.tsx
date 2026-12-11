@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Search } from 'lucide.react';
+import { Search } from 'lucide-react';
 
 const domains = [
   { name: 'Design Verification', slug: 'design-verification', color: 'blue', icon: '🔍', topicCount: 12 },

@@ -1,6 +1,6 @@
 import { NextPage } from 'next';
 import { db } from '@/lib/db';
-import { Certificate, CheckCircle, ExternalLink, Mail } from 'lucide.react';
+import { Certificate, CheckCircle, ExternalLink, Mail } from 'lucide-react';
 
 interface VerifyPageProps {
   params: { id: string };

@@ -1,6 +1,6 @@
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Award, Certificate } from 'lucide.react';
+import { Award, Certificate } from 'lucide-react';
 
 export default function CertificationsPage() {
   return (

@@ -2,7 +2,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Users, BarChart3, Search, AlertTriangle, TrendingUp, Mail } from 'lucide.react';
+import { Users, BarChart3, Search, AlertTriangle, TrendingUp, Mail } from 'lucide-react';
 
 const adminModules = [
   { id: 'users', label: 'Users', icon: Users, desc: 'User management & engagement' },

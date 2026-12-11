@@ -2,7 +2,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { CheckCircle, TrendingDown } from 'lucide.react';
+import { CheckCircle, TrendingDown } from 'lucide-react';
 
 export default async function InterviewResultPage({ params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);

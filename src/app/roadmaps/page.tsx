@@ -2,7 +2,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Briefcase } from 'lucide.react';
+import { Briefcase } from 'lucide-react';
 
 export default async function RoadmapsPage() {
   const session = await getServerSession(authOptions);

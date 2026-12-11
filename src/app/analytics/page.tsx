@@ -3,7 +3,7 @@ import { authOptions } from '@/lib/auth';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
 import { SkillRadar } from '@/components/SkillRadar';
-import { Activity, Flame, Target, TrendingUp } from 'lucide.react';
+import { Activity, Flame, Target, TrendingUp } from 'lucide-react';
 
 export default async function AnalyticsPage() {
   const session = await getServerSession(authOptions);

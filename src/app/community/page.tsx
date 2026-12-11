@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { MessageCircle, Users, Award } from 'lucide.react';
+import { MessageCircle, Users, Award } from 'lucide-react';
 
 export default function CommunityPage() {
   const [posts, setPosts] = useState<any[]>([]);

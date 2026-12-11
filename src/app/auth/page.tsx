@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { signIn, signUp } from '@/lib/actions';
-import { Mail, Lock } from 'lucide.react';
+import { Mail, Lock } from 'lucide-react';
 import { GlassCard } from '@/components/GlassCard';
 
 export default function AuthPage() {
@@ -44,7 +44,27 @@ export default function AuthPage() {
             {error && <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">{error}</div>}
             <button type="submit" disabled={loading} className="w-full py-4 bg-gradient-electric text-navy-900 font-bold rounded-xl disabled:opacity-50 hover:scale-[1.02] transition-all">{loading ? 'Processing...' : mode === 'signin' ? 'Sign In' : 'Create Account'}</button>
           </form>
-          <div className="mt-6 text-center text-sm text-gray-400" dangerouslySetInnerHTML={{ __html: mode === 'signin' ? "Don't have an account? <button onClick='setMode(\"signup\")' className='text-blue-400 hover:text-blue-300 font-medium'>Sign up</button>" : 'Already have an account? <button onClick="setMode(\"signin\")" className="text-blue-400 hover:text-blue-300 font-medium">Sign in</button>' }}></div>
+          <div className="mt-6 text-center text-sm text-gray-400">
+            {mode === 'signin' ? (
+              <>Don't have an account?{' '}
+                <button
+                  onClick={() => setMode('signup')}
+                  className="text-blue-400 hover:text-blue-300 font-medium"
+                >
+                  Sign up
+                </button>
+              </>
+            ) : (
+              <>Already have an account?{' '}
+                <button
+                  onClick={() => setMode('signin')}
+                  className="text-blue-400 hover:text-blue-300 font-medium"
+                >
+                  Sign in
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>

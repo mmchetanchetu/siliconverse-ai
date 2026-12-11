@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Mic, Layers, Target, Play, Bug, Code2 } from 'lucide.react';
+import { Mic, Layers, Target, Play, Bug, Code2 } from 'lucide-react';
 
 const interviewTypes = [
   { id: 'mixed', label: 'Mixed Mode', icon: Layers, desc: 'Random mix' },

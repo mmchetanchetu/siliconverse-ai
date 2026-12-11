@@ -2,7 +2,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { User, Badge, Certificate, Award, BarChart3 } from 'lucide.react';
+import { User, Badge, Certificate, Award, BarChart3 } from 'lucide-react';
 
 export default async function ProfilePage() {
   const session = await getServerSession(authOptions);
