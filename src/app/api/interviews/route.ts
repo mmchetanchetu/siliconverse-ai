@@ -5,15 +5,21 @@ import { db } from '@/lib/db';
 import { completeChat } from '@/lib/llm';
 import { rateLimit } from '@/lib/rate-limit';
 
-export async function GET() {
+export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const userId = (session as any).user.id;
+
+  const { searchParams } = new URL(req.url);
+  const limit = Math.min(parseInt(searchParams.get('limit') || '20', 10), 100);
+  const offset = parseInt(searchParams.get('offset') || '0', 10);
 
   const interviews = await db.interview.findMany({
     where: { userId },
     include: { questions: true },
     orderBy: { startedAt: 'desc' },
+    take: limit,
+    skip: offset,
   });
   return NextResponse.json(interviews);
 }
