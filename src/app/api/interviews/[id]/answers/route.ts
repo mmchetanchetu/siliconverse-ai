@@ -8,7 +8,6 @@ import {
   ok,
   error,
   unauthorized,
-  rateLimited,
   internalError,
 } from '@/lib/api-response';
 import { RATE_LIMIT_INTERVIEW_ANSWER } from '@/lib/constants';
@@ -18,30 +17,19 @@ export async function POST(
   { params }: { params: { id: string } }
 ) {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) return unauthorized();
+  if (!(session as any)?.user?.id) return unauthorized();
   const userId = (session as any).user.id;
 
-  // Rate limit answer submission
-  const { allowed, remaining } = await rateLimit(`interview:answer:${userId}`, RATE_LIMIT_INTERVIEW_ANSWER, '60 s');
-  if (!allowed) {
-    return rateLimited(`Too many answer submissions. Limit: ${RATE_LIMIT_INTERVIEW_ANSWER} per hour.`);
-  }
+  const formData = await req.formData();
+  const questionId = formData.get('questionId') as string;
+  const answerText = formData.get('answerText') as string;
 
-  let body;
-  try {
-    body = await req.json();
-  } catch {
-    return error('VALIDATION_ERROR', 'Invalid JSON body', 400);
-  }
-
-  const { question_id, answer_text, options_selected } = body;
-
-  if (!question_id) {
-    return error('VALIDATION_ERROR', 'question_id is required', 400);
+  if (!questionId) {
+    return error('VALIDATION_ERROR', 'questionId is required', 400);
   }
 
   const question = await db.interviewQuestion.findFirst({
-    where: { id: question_id, interviewId: params.id, interview: { userId } },
+    where: { id: questionId, interviewId: params.id, interview: { userId } },
   });
   if (!question) return error('NOT_FOUND', 'Question not found', 404);
 
@@ -49,7 +37,7 @@ export async function POST(
   let score = 0;
 
   if (question.questionType === 'mcq') {
-    score = (options_selected || []).includes(question.correctAnswer || '') ? 100 : 0;
+    score = ((options_selected || []).includes(question.correctAnswer || '') ? 100 : 0);
     ai_analysis = { correct: score === 100, expected: question.correctAnswer };
   } else {
     ai_analysis = await gradeAnswer(question.questionText, answer_text || '', question.correctAnswer || '');
@@ -57,7 +45,7 @@ export async function POST(
   }
 
   const updated = await db.interviewQuestion.update({
-    where: { id: question_id },
+    where: { id: questionId },
     data: {
       userAnswer: answer_text || null,
       aiAnalysis: ai_analysis,
