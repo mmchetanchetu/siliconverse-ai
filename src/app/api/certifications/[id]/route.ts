@@ -7,7 +7,6 @@ import {
   error,
   unauthorized,
   internalError,
-  created,
 } from '@/lib/api-response';
 
 export async function GET(
@@ -16,21 +15,21 @@ export async function GET(
 ) {
   const session = await getServerSession(authOptions);
   if (!(session as any)?.user?.id) return unauthorized();
-
   const userId = (session as any).user.id;
-  const cert = await db.certifications.findUnique({
-    where: { id: params.id },
-    include: {
-      domain: true,
-    },
-  });
 
-  if (!cert) return error('NOT_FOUND', 'Certification not found', 404);
-  if (cert.userId !== userId && session.user.subscription_tier !== 'enterprise') {
-    return error('FORBIDDEN', 'Not authorized to view this certificate', 403);
+  try {
+    const certification = await db.certifications.findUnique({
+      where: { id: params.id },
+      include: { domain: true },
+    });
+
+    if (!certification) return error('NOT_FOUND', 'Certification not found', 404);
+    if (certification.user_id !== userId) return error('FORBIDDEN', 'Not authorized', 403);
+
+    return ok(certification);
+  } catch (err: any) {
+    return internalError(`Failed to fetch certification: ${err.message}`);
   }
-
-  return ok(cert);
 }
 
 export async function PUT(
@@ -48,14 +47,15 @@ export async function PUT(
     return error('VALIDATION_ERROR', 'Invalid JSON body', 400);
   }
 
-  const { domain_id, certification_type, certificate_url, is_revoked } = body;
+  const { domain_id, certification_type, certificate_url } = body;
 
   try {
-    const existing = await db.certifications.findUnique({
+    const certification = await db.certifications.findUnique({
       where: { id: params.id },
     });
-    if (!existing) return error('NOT_FOUND', 'Certification not found', 404);
-    if (existing.user_id !== userId) return error('FORBIDDEN', 'Not authorized', 403);
+
+    if (!certification) return error('NOT_FOUND', 'Certification not found', 404);
+    if (certification.user_id !== userId) return error('FORBIDDEN', 'Not authorized', 403);
 
     const updated = await db.certifications.update({
       where: { id: params.id },
@@ -63,10 +63,6 @@ export async function PUT(
         domain_id,
         certification_type,
         certificate_url,
-        is_revoked,
-      },
-      include: {
-        domain: true,
       },
     });
 
@@ -86,11 +82,12 @@ export async function DELETE(
   const userId = (session as any).user.id;
 
   try {
-    const existing = await db.certifications.findUnique({
+    const certification = await db.certifications.findUnique({
       where: { id: params.id },
     });
-    if (!existing) return error('NOT_FOUND', 'Certification not found', 404);
-    if (existing.user_id !== userId) return error('FORBIDDEN', 'Not authorized', 403);
+
+    if (!certification) return error('NOT_FOUND', 'Certification not found', 404);
+    if (certification.user_id !== userId) return error('FORBIDDEN', 'Not authorized', 403);
 
     await db.certifications.delete({
       where: { id: params.id },
