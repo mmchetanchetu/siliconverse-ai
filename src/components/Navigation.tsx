@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Menu, X, GraduationCap, Briefcase, Users, BarChart3, Settings, Mic } from 'lucide-react';
+import { Menu, X, GraduationCap, Briefcase, Users, BarChart3, Settings, Mic, Layout } from 'lucide-react';
 
 const navItems = [
   { name: 'Dashboard', href: '/dashboard', icon: BarChart3 },
@@ -13,6 +13,7 @@ const navItems = [
   { name: 'Question Bank', href: '/question-bank', icon: GraduationCap },
   { name: 'Community', href: '/community', icon: Users },
   { name: 'Analytics', href: '/analytics', icon: BarChart3 },
+  { name: 'Layout Playground', href: '/layout', icon: Layout },
 ];
 
 export function Navigation() {
