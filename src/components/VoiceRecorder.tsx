@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useCallback } from 'react';
-import { Mic, MicOff, Stop, Play, RefreshCw, Volume2, VolumeX } from 'lucide-react';
+import { Mic, MicOff, Square, Play, RefreshCw, Volume2, VolumeX } from 'lucide-react';
 
 const MAX_DURATION = 5 * 60 * 1000; // 5 minutes
 
@@ -126,7 +126,7 @@ export function VoiceRecorder({ onSubmit }: { onSubmit: (audioUrl: string) => vo
             onClick={stopRecording}
             className="flex items-center gap-2 px-6 py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium transition-all animate-pulse"
           >
-            <Stop className="w-5 h-5 animate-pulse" /> Stop Recording
+            <Square className="w-5 h-5 animate-pulse" /> Stop Recording
           </button>
         ) : (
           <>

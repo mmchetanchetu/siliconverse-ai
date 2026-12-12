@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { ArrowRight, ChevronLeft, GraduationCap, Briefcase, Rocket } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, GraduationCap, Briefcase, Rocket } from 'lucide-react';
 
 interface OnboardingStep {
   id: number;
@@ -135,7 +135,7 @@ export default function OnboardingPage() {
                     <button
                       key={exp.id}
                       onClick={() => setExperienceLevel(exp.id)}
-                      className={`w-full p-4 rounded-xl border border-white/10 text-left text-left ${experienceLevel === exp.id ? 'bg-blue-500/10 border-blue-500 text-blue-400' : 'hover:bg-white/5 hover:text-white transition-colors'}`
+                      className={`w-full p-4 rounded-xl border border-white/10 text-left text-left ${experienceLevel === exp.id ? 'bg-blue-500/10 border-blue-500 text-blue-400' : 'hover:bg-white/5 hover:text-white transition-colors'}`}
                     >
                       <div className="flex items-center gap-2">
                         <span className={`text-xl ${experienceLevel === exp.id ? 'text-blue-400' : 'text-gray-400'}`}>
@@ -143,8 +143,8 @@ export default function OnboardingPage() {
                         </span>
                         <span className="text-sm font-medium">{exp.name}</span>
                       </div>
-                      <p className="text-xs text-gray-500 mt-1">{exp.name === 'beginner' ? 'New to VLSI, learning fundamentals' : exp.name === 'intermediate' ? 'Some experience, building skills' : exp.name === 'senior' ? 'Experienced, looking to advance' : 'Experienced, leading teams'}</span>
-                    </div>
+                      <p className="text-xs text-gray-500 mt-1">{exp.name === 'beginner' ? 'New to VLSI, learning fundamentals' : exp.name === 'intermediate' ? 'Some experience, building skills' : exp.name === 'senior' ? 'Experienced, looking to advance' : 'Experienced, leading teams'}</p>
+                    </button>
                   ))}
                 </div>
               )}
@@ -161,11 +161,11 @@ export default function OnboardingPage() {
                           : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/5 hover:border-white/20'
                       }`}
                     >
-                      <div className="w-10 h-10 rounded-lg flex items-center justify-center mb-2 ${domain.color === 'blue-400' ? 'bg-blue-500/10 text-blue-400' : domain.color === 'green-400' ? 'bg-green-500/10 text-green-400' : 'bg-purple-500/10 text-purple-400'}"}>
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center mb-2 bg-white/5 ${domain.iconColor}`}>
                         {domain.icon}
                       </div>
                       <span className="text-sm font-medium text-white">{domain.name}</span>
-                    </div>
+                    </button>
                   ))}
                 </div>
               )}

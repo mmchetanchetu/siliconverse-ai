@@ -4,9 +4,9 @@ import { PrismaAdapter } from '@auth/prisma-adapter';
 import { db } from './db';
 import { compare, hash } from 'bcryptjs';
 
-// Require NEXTAUTH_SECRET — no default fallback for security
+// NEXTAUTH_SECRET is required at runtime; warn (do not crash) during builds.
 if (!process.env.NEXTAUTH_SECRET) {
-  throw new Error('NEXTAUTH_SECRET environment variable is required');
+  console.warn('[auth] NEXTAUTH_SECRET is not set. Authentication will be unavailable.');
 }
 
 export const authOptions: NextAuthOptions = {
@@ -29,7 +29,7 @@ export const authOptions: NextAuthOptions = {
           if (!user.passwordHash) return null;
           const isValid = await compare(credentials.password, user.passwordHash);
           if (!isValid) return null;
-          return { id: user.id, email: user.email, name: user.name, image: user.image };
+          return { id: user.id, email: user.email, name: user.name, image: user.avatar_url };
         }
 
         // New user — create account with hashed password (sign up)
@@ -46,7 +46,7 @@ export const authOptions: NextAuthOptions = {
           id: newUser.id,
           email: newUser.email,
           name: newUser.name,
-          image: newUser.image,
+          image: newUser.avatar_url,
         };
       },
     }),
@@ -67,9 +67,3 @@ export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
   // CSRF protection is built into NextAuth
 };
-
-export { handler } from 'next-auth';
-
-const handler = NextAuth(authOptions);
-
-export { handler as GET, handler as POST };

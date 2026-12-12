@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Menu, X, GraduationCap, Briefcase, Users, BarChart3, Settings, Mic, Layout, Chip } from 'lucide-react';
+import { Menu, X, GraduationCap, Briefcase, Users, BarChart3, Settings, Mic, Layout, Cpu } from 'lucide-react';
 
 const navItems = [
   { name: 'Dashboard', href: '/dashboard', icon: BarChart3 },
   { name: 'Learning Hub', href: '/learning-hub', icon: GraduationCap },
-  { name: 'Design Verification', href: '/design-verification', icon: Chip },
+  { name: 'Design Verification', href: '/design-verification', icon: Cpu },
   { name: 'AI Assistant', href: '/ai-assistant', icon: GraduationCap },
   { name: 'Roadmaps', href: '/roadmaps', icon: Briefcase },
   { name: 'Interviews', href: '/interviews', icon: Mic },

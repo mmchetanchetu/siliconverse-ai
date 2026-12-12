@@ -5,7 +5,7 @@ import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
 import {
   Code2, Play, GraduationCap, Target, TrendingUp, AlertTriangle,
-  Code, FileCode, Terminal, Laptop, Chip, Mic, Award, CheckCircle,
+  Code, FileCode, Terminal, Laptop, Cpu, Mic, Award, CheckCircle,
 } from 'lucide-react';
 import {
   COMPANY_DV_PROFILES,
@@ -29,8 +29,8 @@ export default function DesignVerificationPage() {
           {/* Header */}
           <div className="mb-8">
             <div className="flex items-center gap-2 mb-2">
-              <Chip className="w-6 h-5 text-blue-400" />
-              <h1 className="text-3xl font-bold text-white">Design Verification</h2>
+              <Cpu className="w-6 h-5 text-blue-400" />
+              <h1 className="text-3xl font-bold text-white">Design Verification</h1>
             </div>
             <p className="text-gray-400">
               Master Design Verification with SystemVerilog, UVM, assertions, coverage,
@@ -61,7 +61,6 @@ export default function DesignVerificationPage() {
                 </button>
               ))}
             </div>
-          </div>
 
           {/* Overview Tab */}
           {activeTab === 'overview' && (
@@ -217,8 +216,8 @@ export default function DesignVerificationPage() {
                       ))}
                     </ul>
                   </GlassCard>
-                ))}
-              )}
+                );
+              })}
             </div>
           )}
 
@@ -252,7 +251,7 @@ export default function DesignVerificationPage() {
                     <span className="text-xs font-bold text-gray-500 uppercase">Prerequisites:</span>
                     <div className="flex gap-1">
                       {project.prerequisites.map((p) => (
-                        <span key={p} className="text-xs text-gray-300" key={p}>{p}</span>
+                        <span key={p} className="text-xs text-gray-300">{p}</span>
                       ))}
                     </div>
                   </div>

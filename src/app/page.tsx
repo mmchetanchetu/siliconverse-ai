@@ -4,16 +4,16 @@ import { useState } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
 import { SkillRadar } from '@/components/SkillRadar';
-import { useState } from 'react';
+import { Rocket, FileText } from 'lucide-react';
 
 export default function LandingPage() {
   const [activeTab, setActiveTab] = useState('learning');
 
   const domains = [
-    { name: 'Design Verification', icon: '🔍', desc: 'UVM, Assertions, Coverage, Formal' },
-    { name: 'RTL Design', icon: '⚡', desc: 'SystemVerilog, FSM, CDC' },
-    { name: 'Physical Design', icon: '📐', icon: '📐', desc: 'Floorplanning, CTS, Routing, STA' },
-    { name: 'Analog Layout', icon: '🔌', iconColor: 'blue', desc: 'Matching, Common Centroid, Guard Rings' },
+    { id: 'design-verification', name: 'Design Verification', icon: '🔍', description: 'UVM, Assertions, Coverage, Formal' },
+    { id: 'rtl-design', name: 'RTL Design', icon: '⚡', description: 'SystemVerilog, FSM, CDC' },
+    { id: 'physical-design', name: 'Physical Design', icon: '📐', description: 'Floorplanning, CTS, Routing, STA' },
+    { id: 'analog-layout', name: 'Analog Layout', icon: '🔌', description: 'Matching, Common Centroid, Guard Rings' },
     { id: 'sta', name: 'STA', color: '#0ea5e9', icon: '⏱️', description: 'Timing Setup/Hold, Clock Uncertainty' },
     { id: 'dft', name: 'DFT', color: '#4ade80', icon: '🧪', description: 'Scan, ATPG, BIST, Boundary Scan' },
     { id: 'fpga', name: 'FPGA', color: '#38bdf8', icon: '🔧', description: 'Architecture, Synthesis, Implementation' },
@@ -56,7 +56,7 @@ export default function LandingPage() {
                 Start Learning
               </button>
               <button className="px-6 py-3 border border-white/10 text-white font-bold rounded-lg hover:bg-white/5 hover:text-white transition-all">
-                <Document className="w-4 h-4 mr-2" />
+                <FileText className="w-4 h-4 mr-2" />
                 View Documentation
               </button>
             </div>
@@ -74,8 +74,8 @@ export default function LandingPage() {
 
         {/* Domains Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-8">
-          {domains.map((d) => (
-            <div key={domain.id} key={domain.id} className="p-4 rounded-lg border border-white/10 hover:border-blue-500/50 hover:bg-white/5 cursor-pointer transition-all group">
+          {domains.map((domain) => (
+            <div key={domain.id} className="p-4 rounded-lg border border-white/10 hover:border-blue-500/50 hover:bg-white/5 cursor-pointer transition-all group">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-8 h-8 rounded-lg flex items-center justify-center text-blue-400 bg-blue-500/10">
                   {domain.icon}
@@ -90,6 +90,4 @@ export default function LandingPage() {
     </div>
   );
 }
-
-export default LandingPage;
 

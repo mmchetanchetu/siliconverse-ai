@@ -104,7 +104,7 @@ export default async function ProfilePage() {
           {/* Certifications */}
           <GlassCard className="mt-8 p-6">
             <h2 className="text-xl font-bold mb-6">
-              <Certificate className="w-5 h-5 mr-2 text-green-400" /> Certifications
+              <Award className="w-5 h-5 mr-2 text-green-400" /> Certifications
             </h2>
             <div className="space-y-4">
               {[

@@ -189,11 +189,6 @@ export class DRCChecker {
     return violations;
   }
 
-  private checkElement(element: LayoutElement): DRCViolation[] {
-    // Keep this as is from above
-    return [];
-  }
-
   private checkPair(a: LayoutElement, b: LayoutElement): DRCViolation[] {
     const violations: DRCViolation[] = [];
 

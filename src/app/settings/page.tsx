@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Save, User, Mail, Lock, Shield, Palette, Globe, Info } from 'lucide-react';
+import { Save, User, Mail, Lock, Shield, Palette, Globe, Info, FileText, TrendingUp } from 'lucide-react';
 
 export default function SettingsPage() {
   const [user, setUser] = useState({
@@ -53,11 +53,11 @@ export default function SettingsPage() {
             <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
               <User className="w-5 h-5 text-blue-400 mr-2" />
               Profile Information
-            </h3>
+            </h2>
             <form onSubmit={handleSaveProfile} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
-                  <label className="text-sm font-medium text-gray-400 mb-1 block">Full Name</div>
+                  <label className="text-sm font-medium text-gray-400 mb-1 block">Full Name</label>
                   <input
                     type="text"
                     value={user.full_name}
@@ -67,7 +67,7 @@ export default function SettingsPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-400 mb-1 block">Email</div>
+                  <label className="text-sm font-medium text-gray-400 mb-1 block">Email</label>
                   <input
                     type="email"
                     value={user.email}
@@ -77,7 +77,7 @@ export default function SettingsPage() {
                   />
                 </div>
                 <div className="flex items-center gap-3">
-                  <label className="text-sm font-medium text-gray-400">Domain</div>
+                  <label className="text-sm font-medium text-gray-400">Domain</label>
                   <select
                     value={user.domain}
                     onChange={(e) => setUser({ ...user, domain: e.target.value })}
@@ -103,7 +103,7 @@ export default function SettingsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-400 mb-1 block">Experience Level</div>
+                  <label className="text-sm font-medium text-gray-400 mb-1 block">Experience Level</label>
                   <select
                     value={user.experience_level}
                     onChange={(e) => setUser({ ...user, experience_level: e.target.value })}
@@ -118,7 +118,7 @@ export default function SettingsPage() {
                 </div>
               </div>
               <div className="mt-6">
-                <h4 className="font-medium text-white mb-2">Career Goals</h3>
+                <h4 className="font-medium text-white mb-2">Career Goals</h4>
                 <div className="flex flex-wrap gap-2">
                   {(user.career_goals || []).map((goal, idx) => (
                     <span key={idx} className="px-2 py-1 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 text-sm">
@@ -152,6 +152,7 @@ export default function SettingsPage() {
                   Save Profile
                 </button>
               </div>
+            </form>
             </GlassCard>
 
             {/* Password Change */}
@@ -195,13 +196,11 @@ export default function SettingsPage() {
                   type="submit"
                   className="w-full py-3 bg-gradient-electric text-navy-900 font-bold rounded-lg hover:scale-[1.02] transition-all flex items-center justify-center gap-2"
                 >
-                  <Document className="w-4 h-4 mr-2" />
+                  <FileText className="w-4 h-4 mr-2" />
                   Change Password
                 </button>
-              </div>
+              </form>
             </GlassCard>
-          </div>
-        </div>
 
         {/* Settings */}
         <GlassCard className="p-6">
@@ -254,6 +253,7 @@ export default function SettingsPage() {
               </div>
             </div>
           </div>
+        </GlassCard>
         </div>
       </div>
     </div>

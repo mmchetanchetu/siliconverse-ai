@@ -124,7 +124,6 @@ export default function AIAssistantPage() {
                   </div>
                 )}
               </div>
-            </div>
 
             <div className="border-t border-white/10 p-4">
               <div className="flex gap-2">
@@ -145,9 +144,10 @@ export default function AIAssistantPage() {
                 </button>
               </div>
             </div>
-          </div>
+          </GlassCard>
         </div>
       </div>
+    </div>
     </div>
   );
 }

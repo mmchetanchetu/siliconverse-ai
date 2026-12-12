@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { ok, error, unauthorized, internalError } from '@/lib/api-response';
+import { ok, created, error, unauthorized, internalError } from '@/lib/api-response';
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
       orderBy: { created_at: 'desc' },
     });
 
-    return ok(bookmarks);
+    return ok(categories);
   } catch (err: any) {
     return internalError(`Failed to fetch bookmark categories: ${err.message}`);
   }

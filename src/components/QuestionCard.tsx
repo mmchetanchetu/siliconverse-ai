@@ -82,7 +82,8 @@ export default function QuestionCard({
                   <span className="text-sm font-medium text-gray-300">{option}</span>
                 </div>
               </button>
-            ))}
+            );
+          })}
           </div>
         ) : question.question_type === 'coding' ? (
           <div className="space-y-3 mb-6">
@@ -117,7 +118,6 @@ export default function QuestionCard({
               {isSubmitting ? <span className="flex items-center gap-2"><svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M0 0h24v24" stroke="currentColor" strokeWidth="2"/><circle cx="12" cy="12" r="6"/><path d="M12 2a10 10 0 0110 10h5" stroke="currentColor" strokeWidth="2"/></svg> Submitting...</span> : 'Submit Answer'}
             </button>
           </div>
-        </div>
 
         {showExplanation && question.ai_analysis && (
           <div className="mt-6 p-4 rounded-lg border border-white/10 bg-white/5">
@@ -131,7 +131,6 @@ export default function QuestionCard({
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 }

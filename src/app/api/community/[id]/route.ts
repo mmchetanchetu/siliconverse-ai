@@ -80,7 +80,7 @@ export async function POST(
 
   const { title, body: bodyText, post_type, domain_id } = body;
 
-  if (!title || !body_text || !post_type) {
+  if (!title || !bodyText || !post_type) {
     return error('VALIDATION_ERROR', 'title, body, and post_type are required', 400);
   }
 

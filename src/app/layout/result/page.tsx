@@ -2,7 +2,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { CheckCircle, XCircle, AlertTriangle, Trophy, RefreshCw, ChevronRight } from 'lucide-react';
+import { CheckCircle, XCircle, AlertTriangle, Trophy, RefreshCw, ChevronRight, Play } from 'lucide-react';
 
 export default function LayoutResultPage({
   params,
@@ -48,7 +48,7 @@ export default function LayoutResultPage({
               <span className="text-green-400 font-bold">Challenge Passed</span>
             </div>
             <p className="text-gray-400 mt-4">+50 XP earned</p>
-          </div>
+          </GlassCard>
 
           {/* Score Breakdown */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">

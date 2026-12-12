@@ -1,12 +1,13 @@
-import { NextPage } from 'next';
 import { db } from '@/lib/db';
 import { Award, CheckCircle, ExternalLink, Mail } from 'lucide-react';
+
+export const dynamic = 'force-dynamic';
 
 interface VerifyPageProps {
   params: { id: string };
 }
 
-const VerifyPage: NextPage<VerifyPageProps> = async ({ params }) => {
+const VerifyPage = async ({ params }: VerifyPageProps) => {
   const cert = await db.certification.findUnique({
     where: { id: params.id },
     include: { domain: true, user: true },
@@ -16,7 +17,7 @@ const VerifyPage: NextPage<VerifyPageProps> = async ({ params }) => {
     return (
       <div className="min-h-screen bg-navy-900 text-white flex items-center justify-center">
         <GlassCard className="p-12 text-center">
-          <Certificate className="w-16 h-16 mx-auto text-red-500 mb-4" />
+          <Award className="w-16 h-16 mx-auto text-red-500 mb-4" />
           <h1 className="text-2xl font-bold text-white mb-2">Certificate Not Found</h1>
           <p className="text-gray-400">This certificate does not exist or has been revoked.</p>
         </GlassCard>
@@ -85,9 +86,9 @@ const VerifyPage: NextPage<VerifyPageProps> = async ({ params }) => {
 export default VerifyPage;
 
 // Helper component (inline since GlassCard import path may differ)
-function GlassCard({ children }: { children: React.ReactNode }) {
+function GlassCard({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className="relative rounded-xl border border-white/10 bg-navy-800/50 backdrop-blur-md p-6 shadow-lg">
+    <div className={`relative rounded-xl border border-white/10 bg-navy-800/50 backdrop-blur-md p-6 shadow-lg ${className}`}>
       {children}
     </div>
   );

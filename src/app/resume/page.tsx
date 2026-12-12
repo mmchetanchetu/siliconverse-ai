@@ -17,7 +17,7 @@ export default function ResumePage() {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-white mb-1">Resume & Job Readiness</h3>
+              <h1 className="text-3xl font-bold text-white mb-1">Resume & Job Readiness</h1>
               <p className="text-gray-400">
                 Optimize your resume for VLSI roles with AI-powered ATS analysis and skill gap assessment.
               </p>
@@ -25,7 +25,7 @@ export default function ResumePage() {
             <button
               className="flex items-center gap-2 px-4 py-2 rounded-lg border border-white/10 text-white hover:bg-white/5 hover:text-white transition-colors"
             >
-              <Document className="w-4 h-4 mr-2" />
+              <FileText className="w-4 h-4 mr-2" />
               Upload Resume
             </button>
           </div>
@@ -38,7 +38,7 @@ export default function ResumePage() {
                   <div className="text-xs font-medium text-gray-400 uppercase tracking-wider">ATS Score</div>
                   <div className="text-2xl font-bold text-white">78%</div>
                 </div>
-                <Document className="w-6 h-6 text-blue-400" />
+                <FileText className="w-6 h-6 text-blue-400" />
               </div>
               <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden mt-3">
                 <div className="h-full bg-blue-500/30 rounded-full" style={{ width: '78%' }} />
@@ -73,7 +73,7 @@ export default function ResumePage() {
                   'Assertion-Based Verification (SVA)',
                   'Physical Design Signoff',
                   'Low Power Verification (UPF)',
-                ].map((item, i) => (
+                ].map((area, i) => (
                   <div key={i} className="flex items-start gap-3 p-3 rounded-lg border border-white/10">
                     <div className="w-6 h-8 rounded-lg flex items-center justify-center text-red-400 bg-red-500/10">
                       <AlertTriangle className="w-4 h-4" />
