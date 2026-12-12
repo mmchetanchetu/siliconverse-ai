@@ -18,6 +18,7 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  // Build hook: prune next-auth CSS to avoid webpack parsing error
 };
 
 module.exports = nextConfig;
