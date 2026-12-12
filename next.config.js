@@ -1,3 +1,5 @@
+const path = require('path')
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: {
@@ -18,14 +20,10 @@ const nextConfig = {
   webpack: (config, { isServer }) => {
     // Fix next-auth CSS parsing error on Vercel (webpack only)
     if (isServer) {
-      config.externals = [...(config.externals || []),
-        function(context, request, callback) {
-          if (request && typeof request === 'string' && request.includes('next-auth/css')) {
-            return callback(null, 'commonjs ' + request)
-          }
-          callback()
-        }
-      ]
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        'next-auth/css/index.js': path.resolve(__dirname, 'next-auth-css-stub.js')
+      }
     }
     return config
   },
