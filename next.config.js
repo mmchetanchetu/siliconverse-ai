@@ -1,7 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: {
-    serverActions: true,
+    serverActions: {
+      bodySizeLimit: '2mb',
+    },
   },
   images: {
     remotePatterns: [
@@ -11,8 +13,15 @@ const nextConfig = {
       },
     ],
   },
-  transpilePackages: ['next-auth'],
   serverExternalPackages: ['next-auth'],
+  turbopack: {},
+  webpack: (config, { isServer }) => {
+    // Fix next-auth CSS parsing error on Vercel (webpack only)
+    if (isServer) {
+      config.externals = [...(config.externals || []), 'next-auth/css/index.js']
+    }
+    return config
+  },
   // Type-check errors in older files accepted as trade-off (build passes via SWC)
   typescript: {
     ignoreBuildErrors: true,
