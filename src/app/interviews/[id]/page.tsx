@@ -127,7 +127,7 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
               <div className="text-xs font-medium text-gray-500">/ 100</div>
             </div>
             <p className="text-lg text-gray-300 mb-4">Interview completed.</p>
-          </div>
+          </GlassCard>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
             <GlassCard className="p-6">
@@ -141,7 +141,7 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
               <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
                 <div className="h-full bg-gradient-to-r from-blue-500 to-green-400 rounded-full" style={{ width: `${interview.technical_accuracy || 0}%` }} />
               </div>
-            </div>
+            </GlassCard>
             <GlassCard className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
@@ -153,7 +153,7 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
               <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
                 <div className="h-full bg-gradient-to-r from-blue-500 to-green-400 rounded-full" style={{ width: `${interview.completeness || 0}%` }} />
               </div>
-            </div>
+            </GlassCard>
             <GlassCard className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
@@ -165,7 +165,7 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
               <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
                 <div className="h-full bg-gradient-to-r from-blue-500 to-green-400 rounded-full" style={{ width: `${interview.confidence || 0}%` }} />
               </div>
-            </div>
+            </GlassCard>
             <GlassCard className="p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
@@ -177,7 +177,7 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
               <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
                 <div className="h-full bg-gradient-to-r from-blue-500 to-green-400 rounded-full" style={{ width: `${interview.communication || 0}%` }} />
               </div>
-            </div>
+            </GlassCard>
           </div>
 
           <div className="mt-8 flex gap-3">
@@ -189,10 +189,8 @@ export default function InterviewPage({ params }: { params: { id: string } }) {
               View Roadmap
             </button>
           </div>
-        </div>
-      </div>
-    </div>
+          </div>
+          </div>
   );
+  }
 }
-
-export default InterviewPage;

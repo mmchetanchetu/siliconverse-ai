@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Rocket, CheckCircle, Clock, RefreshCw, Play, Bug, Layers, Target } from 'lucide-react';
+import { Rocket, CheckCircle, Clock, RefreshCw, Play, Bug, Layers, Target, ChevronRight } from 'lucide-react';
 
 interface RoadmapNode {
   id: string;
@@ -156,9 +156,10 @@ export default function RoadmapsPage() {
                 <span className="text-xs font-bold text-navy-900 bg-white/20 px-2 py-1 rounded">
                   {roadmap.progress}%
                 </span>
-              </div>
+              </button>
             ))}
           </div>
+        </div>
 
           {/* Roadmap Details */}
           {activeRoadmap && (
@@ -197,12 +198,12 @@ export default function RoadmapsPage() {
                     </div>
                   ))}
                 </div>
-              </GlassCard>
+              </div>
 
               {/* Progress Details */}
               <GlassCard className="lg:col-span-6 p-6">
                 <div className="flex items-center justify-between mb-6">
-                  <h3 className="font-bold text-white">Progress Overview</h2>
+                  <h3 className="font-bold text-white">Progress Overview</h3>
                   <span className="text-xs font-bold text-white">{activeRoadmap.progress}% Complete</span>
                 </div>
                 <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden mb-6">
@@ -244,11 +245,9 @@ export default function RoadmapsPage() {
                   ))}
                 </div>
               </GlassCard>
-            </div>
 
-            {/* AI Actions */}
             <GlassCard className="lg:col-span-1 p-6">
-              <h3 className="font-bold text-white mb-6">AI Actions</h2>
+              <h3 className="font-bold text-white mb-6">AI Actions</h3>
               <div className="space-y-4">
                 <button
                   className="flex items-center gap-3 px-4 py-3 rounded-lg border border-white/10 text-white text-sm font-medium hover:bg-white/5 transition-all"

@@ -84,7 +84,11 @@ export default function InterviewsPage() {
               <div>
                 <label className="block text-sm text-gray-400 mb-2">Company Style</label>
                 <select value={company} onChange={(e) => setCompany(e.target.value)} className="w-full px-4 py-3 rounded-xl border border-white/10 bg-navy-800 text-white focus:ring-2 focus:ring-blue-500 outline-none">
-                  {companies.map((c) => <option key={c} value={c}>{c || 'Custom'}</option>)}
+                  {companies.map((c) => {
+                    const value = typeof c === 'string' ? c : c.id;
+                    const label = typeof c === 'string' ? c : c.label;
+                    return <option key={value} value={value}>{label}</option>;
+                  })}
                 </select>
               </div>
               <div>
@@ -112,13 +116,16 @@ export default function InterviewsPage() {
             <button onClick={handleCreate} className="w-full py-4 bg-gradient-electric text-navy-900 font-bold rounded-xl text-lg hover:scale-[1.02] transition-all shadow-lg shadow-blue-500/25">Start Interview</button>
           </GlassCard>
           <div className="grid md:grid-cols-4 gap-4">
-            {interviewTypes.map((t) => (
-              <GlassCard key={t.id} className="p-4">
-                <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center mb-3 text-blue-400"><t.icon className="w-5 h-5" /></div>
-                <h4 className="font-semibold mb-1">{t.label}</h4>
-                <p className="text-xs text-gray-400">{t.desc}</p>
-              </GlassCard>
-            ))}
+            {interviewTypes.map((t) => {
+              const Icon = t.icon;
+              return (
+                <GlassCard key={t.id} className="p-4">
+                  <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center mb-3 text-blue-400"><Icon className="w-5 h-5" /></div>
+                  <h4 className="font-semibold mb-1">{t.label}</h4>
+                  <p className="text-xs text-gray-400">{t.desc}</p>
+                </GlassCard>
+              );
+            })}
           </div>
         </div>
       </div>

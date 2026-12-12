@@ -102,7 +102,7 @@ export default function AnalyticsPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <GlassCard className="lg:col-span-2 p-6">
               <h3 className="font-bold text-white mb-4 flex items-center gap-2">
-                <SkillRadar className="w-5 h-5 text-blue-400" />
+                <TrendingUp className="w-5 h-5 text-blue-400" />
                 Skill Radar
               </h3>
               <div className="h-[300px]">
@@ -116,20 +116,36 @@ export default function AnalyticsPage() {
                 Weak Areas
               </h3>
               <div className="space-y-3">
-                {weakAreas.map((area) => (
-                  <div key={area.domain} className="flex items-start gap-3 p-3 rounded-lg border border-white/10">
-                    <div className="flex-1">
-                      <div className="font-medium text-white">{area.domain}</div>
-                      <div className="text-xs text-gray-400">{area.experience_level}</div>
-                    </div>
-                    <span className={`text-xs font-bold ${getGapColor(area.score)}`}>
-                      {area.score}
-                    </span>
+                <div className="flex items-start gap-3 p-3 rounded-lg border border-white/10">
+                  <div className="flex-1">
+                    <div className="font-medium text-white">Formal Verification</div>
+                    <div className="text-xs text-gray-400"></div>
                   </div>
-                  <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden mb-1">
-                    <div className="h-full bg-red-500/30 rounded-full" style={{ width: `${area.score}%` }} />
+                  <span className="text-xs font-bold">32</span>
+                </div>
+                <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden mb-1">
+                  <div className="h-full bg-red-500/30 rounded-full" />
+                </div>
+                <div className="flex items-start gap-3 p-3 rounded-lg border border-white/10">
+                  <div className="flex-1">
+                    <div className="font-medium text-white">STA</div>
+                    <div className="text-xs text-gray-400"></div>
                   </div>
-                ))}
+                  <span className="text-xs font-bold">45</span>
+                </div>
+                <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden mb-1">
+                  <div className="h-full bg-red-500/30 rounded-full" />
+                </div>
+                <div className="flex items-start gap-3 p-3 rounded-lg border border-white/10">
+                  <div className="flex-1">
+                    <div className="font-medium text-white">DFT</div>
+                    <div className="text-xs text-gray-400"></div>
+                  </div>
+                  <span className="text-xs font-bold">25</span>
+                </div>
+                <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden mb-1">
+                  <div className="h-full bg-red-500/30 rounded-full" />
+                </div>
               </div>
             </GlassCard>
 

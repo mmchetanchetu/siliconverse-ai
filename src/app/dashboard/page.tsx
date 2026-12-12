@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
 import { SkillRadar } from '@/components/SkillRadar';
-import { Activity, Flame, Target, TrendingUp, Rocket, AlertTriangle } from 'lucide-react';
+import { Activity, Flame, Target, TrendingUp, Rocket, AlertTriangle, BookOpen, GraduationCap, Award, Code } from 'lucide-react';
 
 interface SkillData {
   domain: string;
@@ -50,7 +50,7 @@ export default function DashboardPage() {
     {
       id: '3',
       type: 'certification',
-      title': 'Certificate: UVM Fundamentals',
+      title: 'Certificate: UVM Fundamentals',
       domain: 'Design Verification',
       time: '3 days ago',
     },
@@ -134,7 +134,7 @@ export default function DashboardPage() {
 
             {/* Recent Activity */}
             <GlassCard className="lg:col-span-4 p-6">
-              <h3 className="font-bold text-white mb-6">Recent Activity</h2>
+              <h3 className="font-bold text-white mb-6">Recent Activity</h3>
               <div className="space-y-4">
                 {recentActivity.map((activity) => (
                   <div key={activity.id} className="flex items-start gap-3 p-3 rounded-lg border border-white/5 hover:bg-white/5 transition-colors">
@@ -167,7 +167,7 @@ export default function DashboardPage() {
 
             {/* Quick Actions */}
             <GlassCard className="p-6">
-              <h3 className="font-bold text-white mb-6">Quick Actions</h2>
+              <h3 className="font-bold text-white mb-6">Quick Actions</h3>
               <div className="grid grid-cols-2 gap-3">
                 <button
                   onClick={() => {}}
@@ -185,7 +185,7 @@ export default function DashboardPage() {
                 <button
                   className="flex flex-col items-center gap-2 p-3 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 transition-colors text-left"
                 >
-                  <Certificate className="w-5 h-5 mb-2 text-purple-400" />
+                  <Award className="w-5 h-5 mb-2 text-purple-400" />
                   <span className="text-sm font-medium text-white">View Certs</span>
                 </button>
                 <button

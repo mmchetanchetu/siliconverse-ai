@@ -7,7 +7,6 @@
 
 import { ragPipeline } from './rag-pipeline';
 import { db } from './db';
-import { DOMAINS } from './index';
 
 export interface ContentGenerationJob {
   domainId: string;
@@ -165,12 +164,10 @@ export class ContentScheduler {
 
   async initializeJobs(): Promise<void> {
     for (const [domainSlug, config] of Object.entries(DOMAIN_CONTENT_SOURCES)) {
-      const domain = DOMAINS.find(d => d.slug === domainSlug);
-      if (!domain) continue;
-
+      const domainName = domainSlug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
       const job: ContentGenerationJob = {
-        domainId: domain.slug,
-        domainName: domain.name,
+        domainId: domainSlug,
+        domainName,
         domainSlug,
         topics: config.topics,
         sources: config.sources,
