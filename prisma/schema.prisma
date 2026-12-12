@@ -141,6 +141,7 @@ model Domain {
   roadmaps    Roadmap[]
   skill_scores SkillScore[]
   content_gaps  ContentGap[]
+  concepts    Concept[]
 
   @@index([slug])
   @@index([is_active])
@@ -284,6 +285,8 @@ model RoadmapNode {
   id          String   @id @default(cuid())
   roadmap_id  String
   roadmap     Roadmap  @relation(fields: [roadmap_id], references: [id], onDelete: Cascade)
+  profile_id  String?
+  profile     Profile? @relation(fields: [profile_id], references: [id], onDelete: Cascade)
   topic_id    String?
   topic       Topic?   @relation(fields: [topic_id], references: [id], onDelete: SetNull)
   order_index Int
@@ -295,6 +298,7 @@ model RoadmapNode {
 
   @@index([roadmap_id])
   @@index([topic_id])
+  @@index([profile_id])
   @@index([status])
   @@index([order_index])
 }
@@ -424,6 +428,8 @@ model SkillScore {
   domain    Domain?  @relation(fields: [domain_id], references: [id], onDelete: SetNull)
   topic_id  String?
   topic     Topic?   @relation(fields: [topic_id], references: [id], onDelete: SetNull)
+  content_id  String?
+  content   LearningContent? @relation(fields: [content_id], references: [id], onDelete: SetNull)
   score     Float
   updated_at DateTime  @updatedAt
 
@@ -502,6 +508,10 @@ model CommunityVote {
   @@unique([user_id, comment_id])
 }
 
+// ============================================================================
+// 11. BADGES & CERTIFICATIONS
+// ============================================================================
+
 model Badge {
   id          String   @id @default(cuid())
   name        String
@@ -530,10 +540,6 @@ model UserBadge {
   @@index([badge_id])
   @@unique([user_id, badge_id])
 }
-
-// ============================================================================
-// 11. CERTIFICATIONS
-// ============================================================================
 
 model Certification {
   id              String   @id @default(cuid())
@@ -583,12 +589,15 @@ model ResumeAnalysis {
   id          String   @id @default(cuid())
   resume_id   String
   resume      Resume   @relation(fields: [resume_id], references: [id], onDelete: Cascade)
+  profile_id  String?
+  profile     Profile? @relation(fields: [profile_id], references: [id], onDelete: Cascade)
   analysis_type String // ats, skill_gap, readiness, keyword
   score       Float?
   details     Json?
   created_at  DateTime  @default(now())
 
   @@index([resume_id])
+  @@index([profile_id])
   @@index([analysis_type])
 }
 
@@ -656,6 +665,8 @@ model ContentGap {
   topic       String
   domain_id   String?
   domain      Domain?  @relation(fields: [domain_id], references: [id], onDelete: SetNull)
+  topic_id    String?
+  topic       Topic?   @relation(fields: [topic_id], references: [id], onDelete: SetNull)
   gap_score   Float
   ai_suggestion String?
   status      String   @default("open") // open, in_progress, resolved
@@ -663,6 +674,7 @@ model ContentGap {
   updated_at  DateTime  @updatedAt
 
   @@index([domain_id])
+  @@index([topic_id])
   @@index([gap_score])
   @@index([status])
   @@index([created_at])
