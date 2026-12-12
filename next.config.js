@@ -1,9 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: {
-    serverActions: {
-      bodySizeLimit: '2mb',
-    },
+    serverActions: true,
   },
   images: {
     remotePatterns: [
@@ -13,7 +11,6 @@ const nextConfig = {
       },
     ],
   },
-  turbopack: {},
   transpilePackages: ['next-auth'],
   // Type-check errors in older files accepted as trade-off (build passes via SWC)
   typescript: {
