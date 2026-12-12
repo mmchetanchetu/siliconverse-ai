@@ -3,13 +3,13 @@
 import { useState, useEffect } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Code2, Play, Stop, Mic, MicOff, RefreshCw, Send } from 'lucide-react';
+import { Code2, Send } from 'lucide-react';
 
 export default function AIAssistantPage() {
   const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; content: string }[]>([
     {
       role: 'assistant',
-      content: 'Hello! I\'m SiliconVerse AI, your VLSI learning assistant. Ask me anything about VLSI topics like Design Verification, RTL Design, Physical Design, Analog Layout, STA, DFT, FPGA, and Embedded Systems. I can explain at beginner, intermediate, or industry level.',
+      content: "Hello! I'm SiliconVerse AI, your VLSI learning assistant. Ask me anything about VLSI topics like Design Verification, RTL Design, Physical Design, Analog Layout, STA, DFT, FPGA, and Embedded Systems. I can explain at beginner, intermediate, or industry level.",
     },
   ]);
   const [input, setInput] = useState('');
@@ -60,7 +60,7 @@ export default function AIAssistantPage() {
             <div>
               <h1 className="text-3xl font-bold text-white mb-2">AI Learning Assistant</h1>
               <p className="text-gray-400">
-                Ask me anything about VLSI topics like Design Verification, RTL Design, Physical Design, Analog Layout, STA, DFT, FPGA, Embedded Systems, and Computer Architecture.
+                Ask me anything about VLSI topics like Design Verification, RTL Design, Physical Design, Analog Layout, STA, DFT, FPGA, and Embedded Systems, and Computer Architecture.
               </p>
             </div>
             <div className="flex gap-2">
@@ -151,4 +151,3 @@ export default function AIAssistantPage() {
     </div>
   );
 }
-

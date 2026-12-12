@@ -154,9 +154,8 @@ export default function AnalyticsPage() {
   );
 }
 
-function gapColor(score: number) {
+function getGapColor(score: number) {
   if (score >= 80) return 'text-red-400 bg-red-500/10 border-red-500/20';
   if (score >= 60) return 'text-yellow-400 bg-yellow-500/10 border border-yellow-500/20';
   return 'text-green-400 bg-green-500/10 border border-green-500/20';
 }
-
