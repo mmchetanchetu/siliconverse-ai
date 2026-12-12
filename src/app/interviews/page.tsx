@@ -46,7 +46,7 @@ export default function InterviewsPage() {
   const [level, setLevel] = useState('Beginner');
   const [company, setCompany] = useState('');
   const [type, setType] = useState('mixed');
-  const [topics, setTopics] = useState<string[]>([]);
+  const [topics, setTopics] = useState([]);
   const [questionCount, setQuestionCount] = useState(10);
 
   const handleCreate = async () => {

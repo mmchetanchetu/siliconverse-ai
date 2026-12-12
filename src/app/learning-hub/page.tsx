@@ -286,9 +286,9 @@ endmodule`],
 };
 
 export default function LearningHubPage() {
-  const [selectedDomain, setSelectedDomain] = useState<string | null>('design-verification');
+  const [selectedDomain, setSelectedDomain] = useState('design-verification');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
+  const [selectedTopic, setSelectedTopic] = useState(null);
   const [showContent, setShowContent] = useState(false);
 
   const domain = DOMAINS.find(d => d.slug === selectedDomain);

@@ -6,12 +6,12 @@ import { Mail, Lock } from 'lucide-react';
 import { GlassCard } from '@/components/GlassCard';
 
 export default function AuthPage() {
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [mode, setMode] = useState('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

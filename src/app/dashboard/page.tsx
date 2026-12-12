@@ -21,7 +21,7 @@ interface ActivityItem {
 }
 
 export default function DashboardPage() {
-  const [skillData, setSkillData] = useState<SkillData[]>([
+  const [skillData, setSkillData] = useState([
     { domain: 'Design Verification', score: 85 },
     { domain: 'RTL Design', score: 72 },
     { domain: 'Physical Design', score: 58 },
@@ -30,7 +30,7 @@ export default function DashboardPage() {
     { domain: 'DFT', score: 25 },
   ]);
 
-  const [recentActivity, setRecentActivity] = useState<ActivityItem[]>([
+  const [recentActivity, setRecentActivity] = useState([
     {
       id: '1',
       type: 'learning',

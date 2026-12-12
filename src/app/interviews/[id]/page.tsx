@@ -8,11 +8,11 @@ import { ChevronRight, X, CheckCircle, Loader2, Timer, Mic, Bug, Play } from 'lu
 import { Interview } from '@/types';
 
 export default function InterviewPage({ params }: { params: { id: string } }) {
-  const [interview, setInterview] = useState<Interview | null>(null);
+  const [interview, setInterview] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [showResult, setShowResult] = useState(false);
-  const [voiceBlob, setVoiceBlob] = useState<Blob | null>(null);
+  const [voiceBlob, setVoiceBlob] = useState(null);
 
   useEffect(() => {
     fetch(`/api/interviews/${params.id}`)

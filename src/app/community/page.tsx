@@ -28,7 +28,7 @@ const POST_TYPES = [
 ];
 
 export default function CommunityPage() {
-  const [posts, setPosts] = useState<Post[]>([
+  const [posts, setPosts] = useState([
     {
       id: '1',
       author: 'Sarah Chen',

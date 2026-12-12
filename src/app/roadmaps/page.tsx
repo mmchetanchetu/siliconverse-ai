@@ -99,7 +99,7 @@ const getDifficultyColor = (difficulty: string) => {
 };
 
 export default function RoadmapsPage() {
-  const [activeRoadmap, setActiveRoadmap] = useState<string | null>('1');
+  const [activeRoadmap, setActiveRoadmap] = useState('1');
 
   const activeRoadmapData = ROADMAPS.find(r => r.id === activeRoadmap) || ROADMAPS[0];
   const overallProgress = activeRoadmapData.progress;

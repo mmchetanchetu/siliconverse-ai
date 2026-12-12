@@ -17,7 +17,7 @@ import {
 } from '@/lib/dv-domain';
 
 export default function DesignVerificationPage() {
-  const [activeTab, setActiveTab] = useState<'overview' | 'companies' | 'roadmap' | 'interview-prep' | 'projects'>('overview');
+  const [activeTab, setActiveTab] = useState('overview');
 
   return (
     <div className="min-h-screen bg-navy-900 text-white">

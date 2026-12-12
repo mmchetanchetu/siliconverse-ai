@@ -6,7 +6,7 @@ import { GlassCard } from '@/components/GlassCard';
 import { Code2, Send } from 'lucide-react';
 
 export default function AIAssistantPage() {
-  const [messages, setMessages] = useState<{ role: 'user' | 'assistant'; content: string }[]>([
+  const [messages, setMessages] = useState([
     {
       role: 'assistant',
       content: "Hello! I'm SiliconVerse AI, your VLSI learning assistant. Ask me anything about VLSI topics like Design Verification, RTL Design, Physical Design, Analog Layout, STA, DFT, FPGA, and Embedded Systems. I can explain at beginner, intermediate, or industry level.",

@@ -47,8 +47,8 @@ const DOMAINS = [
 
 export default function OnboardingPage() {
   const [currentStep, setCurrentStep] = useState(1);
-  const [selectedDomain, setSelectedDomain] = useState<string | null>(null);
-  const [experienceLevel, setExperienceLevel] = useState<string | null>('');
+  const [selectedDomain, setSelectedDomain] = useState(null);
+  const [experienceLevel, setExperienceLevel] = useState('');
   const [careerGoal, setCareerGoal] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 

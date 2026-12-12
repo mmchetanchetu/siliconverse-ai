@@ -20,7 +20,7 @@ interface Question {
 }
 
 export default function QuestionBankPage() {
-  const [questions, setQuestions] = useState<any[]>([
+  const [questions, setQuestions] = useState([
     {
       id: 'q1',
       domain: 'Design Verification',
@@ -84,7 +84,7 @@ endmodule`,
     },
   ]);
 
-  const [selectedQuestion, setSelectedQuestion] = useState<Question | null>(null);
+  const [selectedQuestion, setSelectedQuestion] = useState(null);
 
   const handleViewQuestion = (question: Question) => {
     setSelectedQuestion(question);
