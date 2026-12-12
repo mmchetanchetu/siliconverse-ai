@@ -65,7 +65,6 @@ model Profile {
   roadmaps          Roadmap[]
   roadmap_nodes     RoadmapNode[]
   interviews        Interview[]
-  interview_answers InterviewAnswer[]
   user_progress     UserProgress[]
   skill_scores      SkillScore[]
   community_posts   CommunityPost[]
