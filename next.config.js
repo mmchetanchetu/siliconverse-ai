@@ -12,6 +12,7 @@ const nextConfig = {
     ],
   },
   transpilePackages: ['next-auth'],
+  serverExternalPackages: ['next-auth'],
   // Type-check errors in older files accepted as trade-off (build passes via SWC)
   typescript: {
     ignoreBuildErrors: true,
