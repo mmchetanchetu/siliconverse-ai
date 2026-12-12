@@ -18,7 +18,14 @@ const nextConfig = {
   webpack: (config, { isServer }) => {
     // Fix next-auth CSS parsing error on Vercel (webpack only)
     if (isServer) {
-      config.externals = [...(config.externals || []), 'next-auth/css/index.js']
+      config.externals = [...(config.externals || []),
+        function(context, request, callback) {
+          if (request && typeof request === 'string' && request.includes('next-auth/css')) {
+            return callback(null, 'commonjs ' + request)
+          }
+          callback()
+        }
+      ]
     }
     return config
   },
