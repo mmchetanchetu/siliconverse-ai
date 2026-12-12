@@ -1,5 +1,8 @@
 const path = require('path')
 
+const wp = require('webpack')
+const pth = require('path')
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: {
@@ -15,15 +18,18 @@ const nextConfig = {
       },
     ],
   },
-  serverExternalPackages: ['next-auth'],
   turbopack: {},
   webpack: (config, { isServer }) => {
     // Fix next-auth CSS parsing error on Vercel (webpack only)
     if (isServer) {
-      config.resolve.alias = {
-        ...config.resolve.alias,
-        'next-auth/css/index.js': path.resolve(__dirname, 'next-auth-css-stub.js')
-      }
+      config.plugins.push(
+        new wp.NormalModuleReplacementPlugin(
+          /next-auth\/css\/index\.js$/,
+          (resource) => {
+            resource.request = pth.resolve(__dirname, 'next-auth-css-stub.js')
+          }
+        )
+      )
     }
     return config
   },
