@@ -24,9 +24,11 @@ const nextConfig = {
     if (isServer) {
       config.plugins.push(
         new wp.NormalModuleReplacementPlugin(
-          /next-auth\/css\/index\.js$/,
+          /css\/index\.js$/,
           (resource) => {
-            resource.request = pth.resolve(__dirname, 'next-auth-css-stub.js')
+            if (resource.context && resource.context.includes('next-auth')) {
+              resource.request = pth.resolve(__dirname, 'next-auth-css-stub.js')
+            }
           }
         )
       )
