@@ -76,6 +76,8 @@ model Profile {
   search_queries    SearchQuery[]
   bookmarks         Bookmark[]
   notifications     Notification[]
+  community_votes   CommunityVote[]
+  layout_submissions LayoutSubmission[]
 
   @@index([email])
   @@index([subscription_tier])
@@ -142,6 +144,10 @@ model Domain {
   skill_scores SkillScore[]
   content_gaps  ContentGap[]
   concepts    Concept[]
+  interviews  Interview[]
+  certifications Certification[]
+  questionBanks QuestionBank[]
+  communityPosts CommunityPost[]
 
   @@index([slug])
   @@index([is_active])
@@ -167,6 +173,7 @@ model Topic {
   skill_scores SkillScore[]
   user_progress UserProgress[]
   content_gaps  ContentGap[]
+  questionBanks QuestionBank[]
 
   @@index([domain_id])
   @@index([slug])
@@ -479,6 +486,7 @@ model CommunityComment {
   parent_id   String? // for nested comments
   parent      CommunityComment? @relation("parent_comment", fields: [parent_id], references: [id], onDelete: Cascade)
   replies     CommunityComment[] @relation("parent_comment")
+  votes       CommunityVote[]
   body        String
   reputation_score Int   @default(0)
   created_at  DateTime  @default(now())
@@ -662,7 +670,7 @@ model SearchQuery {
 
 model ContentGap {
   id          String   @id @default(cuid())
-  topic       String
+  topic_name  String
   domain_id   String?
   domain      Domain?  @relation(fields: [domain_id], references: [id], onDelete: SetNull)
   topic_id    String?
