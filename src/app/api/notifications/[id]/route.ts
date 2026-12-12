@@ -62,14 +62,14 @@ export async function POST(
   if (!(session as any)?.user?.id) return unauthorized();
 
   const userId = (session as any).user.id;
-  let body;
+  let requestBody;
   try {
-    body = await req.json();
+    requestBody = await req.json();
   } catch {
     return error('VALIDATION_ERROR', 'Invalid JSON body', 400);
   }
 
-  const { user_id, title, body, type, link } = body;
+  const { user_id, title, body, type, link } = requestBody;
 
   if (!user_id || !title || !body || !type) {
     return error('VALIDATION_ERROR', 'user_id, title, body, and type are required', 400);

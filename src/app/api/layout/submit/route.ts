@@ -201,7 +201,7 @@ Return JSON with:
     aiFeedback = 'AI evaluation unavailable. Layout submitted for manual review.';
   }
 
-  const passed = passed && aiScore >= 60;
+  passed = passed && aiScore >= 60;
   const score = Math.round((passed ? 70 : 40) + aiScore * 0.3);
 
   return {
