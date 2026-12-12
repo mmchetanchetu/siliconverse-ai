@@ -1,39 +1,41 @@
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { ok, error, unauthorized } from '@/lib/api-response';
+import { ok, error, unauthorized, notFound, internalError } from '@/lib/api-response';
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
   const session = await getServerSession(authOptions);
-  if (!(session as any)?.user?.id) return unauthorized();
+  if (!session?.user?.id) return unauthorized();
+  const userId = (session as any).user.id;
 
-  const interview = await db.interview.findUnique({
-    where: { id: params.id },
-    include: { interview_questions: true },
+  const interview = await db.interview.findFirst({
+    where: { id: params.id, userId },
+    include: { questions: true },
   });
-  if (!interview) return error('NOT_FOUND', 'Interview not found', 404);
+  if (!interview) return notFound('Interview not found');
 
-  const questions = interview.interview_questions || [];
+  const questions = interview.questions || [];
   const scored = questions.filter((q: any) => q.score !== null);
-  const overall =
-    scored.length > 0
-      ? Math.round(
-          scored.reduce((sum: number, q: any) => sum + (q.score || 0), 0) /
-            scored.length
-        )
-      : 0;
+  const overall = scored.length > 0
+    ? Math.round(scored.reduce((sum: number, q: any) => sum + (q.score || 0), 0) / scored.length)
+    : 0;
+
+  await db.interview.update({
+    where: { id: params.id },
+    data: { totalScore: overall, status: 'completed', completedAt: new Date() },
+  });
 
   return ok({
     interview_id: interview.id,
     overall_score: overall,
-    technical_accuracy: interview.technical_accuracy || 0,
-    completeness: interview.completeness || 0,
-    confidence: interview.confidence || 0,
-    communication: interview.communication || 0,
+    technical_accuracy: interview.technicalAccuracy,
+    completeness: interview.completeness,
+    confidence: interview.confidence,
+    communication: interview.communication,
     question_count: questions.length,
     answered_count: scored.length,
     questions,

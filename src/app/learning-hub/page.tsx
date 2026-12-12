@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Search, BookOpen, Code, GraduationCap, Play, ChevronRight, CheckCircle } from 'lucide-react';
+import { Search, BookOpen, Code, GraduationCap, Play, ChevronRight } from 'lucide-react';
 
 interface Domain {
   id: string;
@@ -348,7 +348,7 @@ export default function LearningHubPage() {
               >
                 <span className="text-lg mr-2">{domain.icon}</span>
                 {domain.name}
-              </button>
+              </div>
             ))}
           </div>
 
@@ -375,8 +375,8 @@ export default function LearningHubPage() {
                       <span className="text-sm">{domain.name}</span>
                       <div className="ml-auto text-xs font-medium text-gray-400">
                         {domain.progress}%
-                      </div>
-                    </button>
+                      </span>
+                    </div>
                   ))}
                 </div>
               </GlassCard>
@@ -409,7 +409,7 @@ export default function LearningHubPage() {
                       </div>
                       <div className="flex-1">
                         <div className="font-bold text-white mb-1">{topic.name}</div>
-                        <div className="text-xs text-gray-500">{topic.difficulty}</div>
+                        <div className="text-xs text-gray-500">{topic.difficulty}</span>
                       </div>
                     </div>
                     <div className="absolute top-3 right-3">

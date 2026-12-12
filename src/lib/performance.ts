@@ -11,7 +11,7 @@ export function reportWebVitals(onPerfEntry: (metric: any) => void) {
     onFCP(onPerfEntry);
     onLCP(onPerfEntry);
     onTTFB(onPerfEntry);
-    onINTERACTION(onPerfEntry);
+    onINTERACTION(onPerf);
   }
 }
 

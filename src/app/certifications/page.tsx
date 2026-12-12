@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Award, CheckCircle, ArrowRight, Shield, FileText, Star, Download } from 'lucide-react';
+import { Award, Certificate, CheckCircle, Document, ArrowRight, Shield } from 'lucide-react';
 
 interface Certification {
   id: string;
@@ -92,7 +92,7 @@ const domainColors: Record<string, string> = {
 export default function CertificationsPage() {
   const [filter, setFilter] = useState('all');
 
-  const filtered = CERTIFICATIONS.filter(
+  const filtered = certifications.filter(
     (c) => filter === 'all' || c.type === filter
   );
 
@@ -113,7 +113,7 @@ export default function CertificationsPage() {
             <button
               className="flex items-center gap-2 px-6 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all"
             >
-              <FileText className="w-4 h-4 mr-2" />
+              <Document className="w-4 h-4 mr-2" />
               Request Certification
             </button>
           </div>
@@ -124,7 +124,7 @@ export default function CertificationsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-xs font-medium text-gray-400 uppercase tracking-wider">Total Certifications</div>
-                  <div className="text-2xl font-bold text-white">{CERTIFICATIONS.length}</div>
+                  <div className="text-2xl font-bold text-white">{certifications.length}</div>
                 </div>
                 <Award className="w-6 h-6 text-blue-400" />
               </div>
@@ -133,16 +133,16 @@ export default function CertificationsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-xs font-medium text-gray-400 uppercase tracking-wider">Learning Certs</div>
-                  <div className="text-2xl font-bold text-white mt-1">{CERTIFICATIONS.filter(c => c.type === 'learning').length}</div>
+                  <div className="text-2xl font-bold text-white mt-1">{certifications.filter(c => c.type === 'learning').length}</div>
                 </div>
-                <FileText className="w-6 h-6 text-blue-400" />
+                <Document className="w-6 h-6 text-blue-400" />
               </div>
             </GlassCard>
             <GlassCard className="p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-xs font-medium text-gray-400 uppercase tracking-wider">Interview Certs</div>
-                  <div className="text-2xl font-bold text-white mt-1">{CERTIFICATIONS.filter(c => c.type === 'interview').length}</div>
+                  <div className="text-2xl font-bold text-white mt-1">{certifications.filter(c => c.type === 'interview').length}</div>
                 </div>
                 <Star className="w-6 h-6 text-yellow-400" />
               </div>
@@ -151,7 +151,7 @@ export default function CertificationsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-xs font-medium text-gray-400 uppercase tracking-wider">Skill Assessments</div>
-                  <div className="text-2xl font-bold text-white mt-1">{CERTIFICATIONS.filter(c => c.type === 'skill_assessment').length}</div>
+                  <div className="text-2xl font-bold text-white mt-1">{certifications.filter(c => c.type === 'skill_assessment').length}</div>
                 </div>
                 <CheckCircle className="w-6 h-6 text-green-400" />
               </div>
@@ -193,12 +193,12 @@ export default function CertificationsPage() {
                     cert.certification_type === 'interview' ? 'text-blue-400 bg-blue-500/10 border border-blue-500/20' :
                       'text-purple-400 bg-purple-500/10 border border-purple-500/20'
                   }`}>
-                    {cert.type.replace('_', ' ')}
+                    {cert.certification_type.replace('_', ' ')}
                   </span>
                 </div>
                 <div className="flex justify-between items-center mb-4">
                   <div className="text-sm text-gray-400">
-                    <span className="font-medium text-white">Issued:</span>
+                    <span className="font-medium text-white">Issued:</div>
                     <span className="ml-1">{new Date(cert.issued_at).toLocaleDateString()}</span>
                   </div>
                   <span className="text-xs text-gray-500">
@@ -215,11 +215,11 @@ export default function CertificationsPage() {
                   <button
                     className="flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 text-sm text-blue-400 hover:bg-white/5 hover:text-blue-300 transition-colors"
                   >
-                    <Shield className="w-4 h-4 mr-2" />
+                    <VerifyIcon className="w-4 h-4 mr-2" />
                     Verify
                   </button>
                 </div>
-              </GlassCard>
+              </div>
             ))}
           </div>
 
@@ -234,7 +234,7 @@ export default function CertificationsPage() {
               <button
                 className="px-6 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all"
               >
-                <FileText className="w-4 h-4 mr-2" />
+                <Document className="w-4 h-4 mr-2" />
                 Start Learning
               </button>
             </GlassCard>

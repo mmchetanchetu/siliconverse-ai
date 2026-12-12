@@ -1,5 +1,7 @@
 'use client';
 
+import { Progress } from '@/components/ui/progress'; 
+
 interface ProgressCardProps {
   domain: string;
   score: number;
@@ -57,19 +59,18 @@ export default function ProgressCard({
           <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Score</div>
           <div className="text-lg font-bold text-white">{score}</div>
         </div>
-        <div className="p-3 rounded bg-white/5 border border-white/10">
-          <div className="text-lg font-bold text-white">{topicsCompleted}/{totalTopics}</div>
-          <div className="text-xs text-gray-500">topics</div>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold text-white">{topicsCompleted}</span>
+          <span className="text-xs text-gray-500">/ {totalTopics}</div>
+        <div className="text-xs text-gray-500">topics</span>
         </div>
-        <div className="p-3 rounded bg-white/5 border border-white/10">
-          <div className="text-lg font-bold text-white">{timeSpent}m</div>
-          <div className="text-xs text-gray-500">time spent</div>
-        </div>
+        <div className="text-xs font-bold text-white">{timeSpent}m</div>
+        <div className="text-xs text-gray-500">time spent</div>
       </div>
 
       {/* Recommendations */}
       <div className="mt-4">
-        <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">AI Recommendations</h4>
+        <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">AI Recommendations</h3>
         <div className="space-y-2">
           <div className="flex items-start gap-3 p-3 rounded bg-white/5 border border-white/10">
             <span className="text-xs font-bold text-blue-400 mt-0.5">💡</span>

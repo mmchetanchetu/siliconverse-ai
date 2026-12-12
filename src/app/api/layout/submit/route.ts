@@ -8,7 +8,6 @@ import {
   ok,
   error,
   unauthorized,
-  rateLimited,
   internalError,
 } from '@/lib/api-response';
 
@@ -136,15 +135,7 @@ function getChallengeById(id: string) {
       drcRules: ['MIN_WIDTH', 'MIN_SPACING', 'OVERLAP'],
     },
   ];
-  return challenges.find((c) => c.id === id);
-}
-
-async function updateUserXP(userId: string, xp: number) {
-  if (!xp) return;
-  await db.profile.update({
-    where: { id: userId },
-    data: { total_xp: { increment: xp } },
-  });
+  return challenges.find((c) => c.id === challengeId);
 }
 
 async function evaluateLayoutWithAI(challenge: any, layoutElements: any[]) {

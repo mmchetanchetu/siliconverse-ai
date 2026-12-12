@@ -22,7 +22,6 @@ model Profile {
   email             String    @unique
   name              String?
   avatar_url        String?
-  passwordHash      String?
   email_verified    Boolean   @default(false)
   email_verification_token String?
   email_verification_expires DateTime?
@@ -64,19 +63,20 @@ model Profile {
   accounts          Account[]
   sessions          Session[]
   roadmaps          Roadmap[]
+  roadmap_nodes     RoadmapNode[]
   interviews        Interview[]
+  interview_answers InterviewAnswer[]
   user_progress     UserProgress[]
   skill_scores      SkillScore[]
   community_posts   CommunityPost[]
   community_comments CommunityComment[]
-  community_votes   CommunityVote[]
   user_badges       UserBadge[]
   certifications    Certification[]
   resumes           Resume[]
+  resume_analyses   ResumeAnalysis[]
   search_queries    SearchQuery[]
   bookmarks         Bookmark[]
   notifications     Notification[]
-  layout_submissions LayoutSubmission[]
 
   @@index([email])
   @@index([subscription_tier])
@@ -141,12 +141,7 @@ model Domain {
   topics      Topic[]
   roadmaps    Roadmap[]
   skill_scores SkillScore[]
-  concepts    Concept[]
-  interviews  Interview[]
-  question_bank QuestionBank[]
-  community_posts CommunityPost[]
-  certifications Certification[]
-  content_gaps ContentGap[]
+  content_gaps  ContentGap[]
 
   @@index([slug])
   @@index([is_active])
@@ -171,7 +166,7 @@ model Topic {
   roadmap_nodes RoadmapNode[]
   skill_scores SkillScore[]
   user_progress UserProgress[]
-  question_bank QuestionBank[]
+  content_gaps  ContentGap[]
 
   @@index([domain_id])
   @@index([slug])
@@ -205,6 +200,7 @@ model LearningContent {
   updated_at    DateTime  @updatedAt
 
   user_progress UserProgress[]
+  skill_scores  SkillScore[]
 
   @@index([topic_id])
   @@index([slug])
@@ -347,8 +343,8 @@ model InterviewQuestion {
   user_answer String?
   ai_analysis Json?
   score       Float?
-  missing_points String[] @default([])
-  suggestions String[] @default([])
+  missing_points String[]?
+  suggestions String[]?
   audio_url   String?
   audio_duration Int? // seconds
   transcript  String?
@@ -480,7 +476,6 @@ model CommunityComment {
   replies     CommunityComment[] @relation("parent_comment")
   body        String
   reputation_score Int   @default(0)
-  votes       CommunityVote[]
   created_at  DateTime  @default(now())
   updated_at  DateTime  @updatedAt
 

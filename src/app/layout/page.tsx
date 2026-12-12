@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { CircuitBoard, CircuitBoard as ChipIcon, Bug } from 'lucide-react';
+import { CircuitBoard, Chip, CircuitBoard as ChipIcon } from 'lucide-react';
 
 const physicalDesignTopics = [
   { name: 'Floorplanning', difficulty: 'beginner', completed: true },
@@ -53,7 +53,7 @@ export default function LearningHubPage() {
                     topic.status === 'in_progress' ? 'bg-blue-500/20 text-blue-400' :
                     'bg-white/5 text-gray-500 border border-white/10'
                   }">
-                    {topic.status === 'completed' ? '✓' : topic.status === 'in_progress' ? '▶' : '⟳'}
+                    {topic.status === 'completed' ? '✓' : node.status === 'in_progress' ? '▶' : '⟳'}
                   </div>
                 </div>
                 <div className="mt-3">

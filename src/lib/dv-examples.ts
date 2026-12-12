@@ -306,7 +306,7 @@ export const UVM_EXAMPLES = [
     difficulty: 'intermediate',
     code: `// UVM Sequence for Packet Generation
 class packet_seq extends uvm_sequence #(packet);
-  \`uvm_object_utils(packet_seq)
+  `uvm_object_utils(packet_seq)
 
   function new(string name = "packet_seq");
     super.new(name);
@@ -334,7 +334,7 @@ endmodule`,
     difficulty: 'intermediate',
     code: `// UVM Driver for Simple Bus
 class simple_bus_driver extends uvm_driver #(packet);
-  \`uvm_component_utils(simple_bus_driver)
+  `uvm_component_utils(simple_bus_driver)
 
   virtual simple_bus bus_if;
 
@@ -345,7 +345,7 @@ class simple_bus_driver extends uvm_driver #(packet);
   virtual function void build_phase(uvm_phase phase);
     super.build_phase(phase);
     if (!uvm_config_db#(virtual simple_bus)::get(this, "", "bus_if", bus_if))
-      \`uvm_fatal("DRV", "No bus_if found")
+      `uvm_fatal("DRV", "No bus_if found")
   endfunction
 
   virtual task run_phase(uvm_phase phase);
@@ -377,7 +377,7 @@ endmodule`,
     difficulty: 'intermediate',
     code: `// UVM Monitor for Simple Bus
 class simple_bus_monitor extends uvm_monitor;
-  \`uvm_component_utils(simple_bus_monitor)
+  `uvm_component_utils(simple_bus_monitor)
 
   virtual simple_bus bus_if;
   uvm_analysis_port #(packet) mon_ap;
@@ -390,7 +390,7 @@ class simple_bus_monitor extends uvm_monitor;
   virtual function void build_phase(uvm_phase phase);
     super.build_phase(phase);
     if (!uvm_config_db#(virtual simple_bus)::get(this, "", "bus_if", bus_if))
-      \`uvm_fatal("MON", "No bus_if found")
+      `uvm_fatal("MON", "No bus_if found")
   endfunction
 
   virtual task run_phase(uvm_phase phase);
@@ -416,7 +416,7 @@ endmodule`,
     difficulty: 'intermediate',
     code: `// UVM Scoreboard
 class simple_bus_scoreboard extends uvm_scoreboard;
-  \`uvm_component_utils(simple_bus_scoreboard)
+  `uvm_component_utils(simple_bus_scoreboard)
 
   uvm_analysis_imp #(packet, simple_bus_scoreboard) mon_imp;
 
@@ -426,7 +426,7 @@ class simple_bus_scoreboard extends uvm_scoreboard;
   endfunction
 
   virtual function void write(packet pkt);
-    \`uvm_info("SCBD", $sformatf("Received: addr=0x%0h data=0x%0h write=%0b",
+    `uvm_info("SCBD", $sformatf("Received: addr=0x%0h data=0x%0h write=%0b",
              pkt.addr, pkt.data, pkt.write), UVM_LOW)
     // Compare against expected model
     expected_model(pkt);
@@ -434,7 +434,7 @@ class simple_bus_scoreboard extends uvm_scoreboard;
 
   virtual function void expected_model(packet pkt);
     // Golden model comparison logic
-    \`uvm_info("SCBD", "Comparing against golden model", UVM_DEBUG)
+    `uvm_info("SCBD", "Comparing against golden model", UVM_DEBUG)
   endtask
 endmodule`,
 
@@ -449,7 +449,7 @@ endmodule`,
     difficulty: 'advanced',
     code: `// UVM Environment
 class simple_bus_env extends uvm_env;
-  \`uvm_component_utils(simple_bus_env)
+  `uvm_component_utils(simple_bus_env)
 
   simple_bus_driver   drv;
   simple_bus_monitor  mon;
@@ -484,8 +484,7 @@ endmodule`,
 // ============================================
 
 export const UART_EXAMPLES = {
-  design: {
-    code: `// UART Transmitter
+  design: `// UART Transmitter
 module uart_tx #(
   parameter DATA_WIDTH = 8,
   parameter BAUD_DIVISOR = 104  // 115200 baud @ 12MHz
@@ -582,10 +581,9 @@ endmodule`,
     keyConcepts: ['UART', 'baud rate generator', 'state machine', 'shift register', 'serial communication'],
     realWorldUse: 'Serial communication in embedded systems, debug ports, chip-to-chip communication.'
   },
-  testbench: {
-    code: `// UVM Testbench for UART Transmitter
+  testbench: `// UVM Testbench for UART Transmitter
 class uart_tx_sequence extends uvm_sequence #(uart_packet);
-  \`uvm_object_utils(uart_tx_sequence)
+  `uvm_object_utils(uart_tx_sequence)
 
   function new(string name = "uart_tx_sequence");
     super.new(name);
@@ -605,7 +603,7 @@ endmodule
 
 // UVM Test
 class uart_tx_test extends uvm_test;
-  \`uvm_component_utils(uart_tx_test)
+  `uvm_component_utils(uart_tx_test)
 
   simple_bus_env env;
 
@@ -628,4 +626,7 @@ endmodule`,
     description: 'Complete UVM testbench for UART transmitter with sequence and test class.',
     keyConcepts: ['UART transmitter', 'UVM sequence', 'UVM test', 'phase objection']
   }
-};
+];
+
+// Export all
+export { VERILOG_EXAMPLES, UVM_EXAMPLES, UART_EXAMPLES };

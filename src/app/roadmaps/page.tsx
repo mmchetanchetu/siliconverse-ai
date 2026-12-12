@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Rocket, CheckCircle, Clock, RefreshCw, Play, Bug, Layers, Target, ChevronRight } from 'lucide-react';
+import { Rocket, CheckCircle, Clock, RefreshCw, Play, Bug, Layers, Target } from 'lucide-react';
 
 interface RoadmapNode {
   id: string;
@@ -142,9 +142,9 @@ export default function RoadmapsPage() {
                     : 'bg-white/10 text-gray-400 border border-white/10 hover:bg-white/5 hover:border-white/20'
                 }`}
               >
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center mb-1 ${
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center mb-1 ${
                   roadmap.status === 'active' ? 'bg-blue-500/20 text-blue-400' : 'bg-white/5 text-gray-400'
-                }`}>
+                }">
                   <div className="w-4 h-4 rounded-full bg-blue-500 text-navy-900 text-[10px] font-bold flex items-center justify-center">
                     {roadmap.progress}%
                   </div>
@@ -156,7 +156,7 @@ export default function RoadmapsPage() {
                 <span className="text-xs font-bold text-navy-900 bg-white/20 px-2 py-1 rounded">
                   {roadmap.progress}%
                 </span>
-              </button>
+              </div>
             ))}
           </div>
 
@@ -169,11 +169,11 @@ export default function RoadmapsPage() {
                 <div className="space-y-3">
                   {activeRoadmapData.nodes.map((node) => (
                     <div key={node.id} className="flex items-start gap-3 p-3 rounded-lg border border-white/10 transition-all hover:border-blue-500/50 cursor-pointer group">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                      <div className="w-8 h-8 rounded-lg flex items-center justify-center ${
                         node.status === 'completed' ? 'bg-green-500/20 text-green-400' :
                         node.status === 'in_progress' ? 'bg-blue-500/20 text-blue-400' :
                         'bg-white/10 text-gray-400'
-                      }`}>
+                      }">
                         {node.status === 'completed' ? (
                           <CheckCircle className="w-4 h-4" />
                         ) : node.status === 'in_progress' ? (
@@ -197,12 +197,12 @@ export default function RoadmapsPage() {
                     </div>
                   ))}
                 </div>
-              </div>
+              </GlassCard>
 
               {/* Progress Details */}
               <GlassCard className="lg:col-span-6 p-6">
                 <div className="flex items-center justify-between mb-6">
-                  <h3 className="font-bold text-white">Progress Overview</h3>
+                  <h3 className="font-bold text-white">Progress Overview</h2>
                   <span className="text-xs font-bold text-white">{activeRoadmap.progress}% Complete</span>
                 </div>
                 <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden mb-6">
@@ -244,10 +244,11 @@ export default function RoadmapsPage() {
                   ))}
                 </div>
               </GlassCard>
+            </div>
 
             {/* AI Actions */}
             <GlassCard className="lg:col-span-1 p-6">
-              <h3 className="font-bold text-white mb-6">AI Actions</h3>
+              <h3 className="font-bold text-white mb-6">AI Actions</h2>
               <div className="space-y-4">
                 <button
                   className="flex items-center gap-3 px-4 py-3 rounded-lg border border-white/10 text-white text-sm font-medium hover:bg-white/5 transition-all"
@@ -272,7 +273,6 @@ export default function RoadmapsPage() {
           </div>
         )}
       </div>
-    </div>
     </div>
   );
 }

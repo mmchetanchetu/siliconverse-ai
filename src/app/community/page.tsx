@@ -179,7 +179,7 @@ export default function CommunityPage() {
                     <span className="cursor-pointer hover:text-blue-400">🔖</span>
                   </div>
                 </div>
-              </GlassCard>
+              </div>
             ))}
           </div>
 

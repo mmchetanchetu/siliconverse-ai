@@ -202,7 +202,7 @@ export const DV_ROADMAPS = {
     totalWeeks: 12,
   },
   senior: {
-    title: 'Senior DV Engineer',
+    title': 'Senior DV Engineer',
     description: 'CPU Verification, Architecture, Performance',
     modules: [
       { domain: 'architecture', name: 'Computer Architecture', slug: 'architecture', difficulty: 'advanced', order_index: 1 },
@@ -261,18 +261,6 @@ export const DV_TRICK_QUESTIONS = [
     answer: 'Yes, but you need to handle arbitration carefully. Typically one sequencer drives one driver, but multiple sequences can share a sequencer.',
     domain: 'design-verification',
     difficulty: 'intermediate',
-  },
-  {
-    question: 'What is the difference between `get_next_item()` and `get()` in UVM driver?',
-    answer: 'get_next_item() retrieves the next item without removing it from the queue; get() retrieves and removes. Most UVM drivers use get_next_item() followed by item_done().',
-    domain: 'design-verification',
-    difficulty: 'intermediate',
-  },
-  {
-    question: 'How do you implement scoreboard scoreboarding for out-of-order transactions?',
-    answer: 'Store expected transactions in an associative array keyed by transaction ID, then match incoming actual transactions as they arrive and compare fields before retiring each ID.',
-    domain: 'design-verification',
-    difficulty: 'advanced',
   },
 ];
 
@@ -374,6 +362,45 @@ export const DV_INTERVIEW_PREP = {
   ],
   topics: ['UVM Advanced', 'Formal Verification', 'Performance Verification', 'Coverage Closure'],
 };
+
+export const DV_TRICK_QUESTIONS = [
+  {
+    question: 'What happens if you forget to call `uvm_config_db#(virtual interface)::get()` in a UVM component?',
+    answer: 'The virtual interface handle will be null, causing a null pointer dereference when accessed. This is a common bug in UVM testbenches.',
+    domain: 'design-verification',
+    difficulty: 'intermediate',
+  },
+  {
+    question: 'What is the difference between `uvm_sequence_item` and `uvm_sequence`?',
+    answer: 'uvm_sequence_item is the data object (transaction), uvm_sequence is the generator that creates and sends items to the driver via sequencer.',
+    domain: 'design-verification',
+    difficulty: 'beginner',
+  },
+  {
+    question: 'Can you have multiple drivers connected to one sequencer?',
+    answer: 'Yes, but you need to handle arbitration carefully. Typically one sequencer drives one driver, but multiple sequences can share a sequencer.',
+    domain: 'design-verification',
+    difficulty: 'intermediate',
+  },
+  {
+    question: 'What is the difference between `get_next_item()` and `get()` in UVM driver?',
+    answer: 'get_next_item() retrieves the next item without removing it from the queue; get() retrieves and removes. Most UVM drivers use get_next_item() followed by item_done().',
+    domain: 'design-verification',
+    difficulty: 'intermediate',
+  },
+  {
+    question: 'Can you have multiple drivers connected to one sequencer?',
+    answer: 'Yes, but you need to handle arbitration carefully. Typically one sequencer drives one driver, but multiple sequences can share a sequencer.',
+    domain: 'design-verification',
+    difficulty: 'intermediate',
+  },
+  {
+    question: 'What is the difference between `uvm_sequence_item` and `uvm_sequence`?',
+    answer: 'uvm_sequence_item is the data object (transaction), uvm_sequence is the generator that creates and sends items to the driver via sequencer.',
+    domain: 'design-verification',
+    difficulty: 'beginner',
+  },
+];
 
 export const DV_PROJECT_LIST = [
   {

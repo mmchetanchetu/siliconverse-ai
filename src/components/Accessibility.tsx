@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 /**
  * SiliconVerse AI — Accessibility Utilities
@@ -48,7 +48,8 @@ export function SkipToContent() {
   return (
     <a
       href="#main-content"
-      className="absolute -top-40 left-0 bg-blue-500 text-white px-4 py-2 z-50 transition-transform duration-200 sr-only focus:not-sr-only focus:top-4"
+      className="absolute -top-40 left-0 bg-blue-500 text-white px-4 py-2 z-50 transition-transform duration-200"
+      className="sr-only focus:not-sr-only focus:top-4"
     >
       Skip to main content
     </a>

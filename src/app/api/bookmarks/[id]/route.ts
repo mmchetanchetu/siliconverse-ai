@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { ok, created, error, unauthorized, internalError } from '@/lib/api-response';
+import { ok, error, unauthorized, internalError } from '@/lib/api-response';
 
 export async function GET(
   req: NextRequest,
@@ -21,7 +21,7 @@ export async function GET(
     const bookmarks = await db.bookmarks.findMany({
       where: {
         user_id: userId,
-        ...(bookmarkableType !== 'all' && { bookmarkable_type: bookmarkableType }),
+        ...(bookmarkableType !== 'all' && { bookmarkable_type: bookmarkable_type }),
       },
       include: {
         bookmarkable: true,

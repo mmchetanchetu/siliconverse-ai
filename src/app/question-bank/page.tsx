@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Search, Code, Play, TrendingUp, CheckCircle, Filter, X } from 'lucide-react';
+import { Search, Code, Play, TrendingUp, CheckCircle, Filter } from 'lucide-react';
 
 interface Question {
   id: string;
@@ -209,7 +209,7 @@ endmodule`,
                 </div>
                 {selectedQuestion.options && (
                   <div className="mt-6">
-                    <h4 className="font-bold text-white mb-3">Options</h4>
+                    <h4 className="font-bold text-white mb-3">Options</h3>
                     {selectedQuestion.options.map((option, idx) => (
                       <div key={idx} className="flex items-center gap-3 p-3 rounded-lg border border-white/10 bg-white/5">
                         <div className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-xs font-bold text-white">
@@ -219,9 +219,9 @@ endmodule`,
                       </div>
                     ))}
                   </div>
-                )}
+                </div>
                 <div className="mt-6">
-                  <h4 className="font-bold text-white mb-3">Explanation</h4>
+                  <h4 className="font-bold text-white mb-3">Explanation</h3>
                   <div className="prose prose-invert text-gray-300 max-w-none">
                     {selectedQuestion.explanation}
                   </div>

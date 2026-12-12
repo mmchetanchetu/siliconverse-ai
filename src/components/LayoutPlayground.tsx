@@ -3,7 +3,7 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import {
   Square, Plus, Zap, Layout, RotateCw, Trash2, Save, CheckCircle2,
-  XCircle, AlertTriangle, Info, HelpCircle, Play, Timer,
+  XCircle, AlertTriangle, Info, HelpCircle, Play, StopWatch,
   ChevronRight, Download, Upload, RefreshCw,
 } from 'lucide-react';
 import {

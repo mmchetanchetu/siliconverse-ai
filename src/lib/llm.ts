@@ -4,7 +4,7 @@
  * Includes retry logic, timeouts, and graceful degradation.
  */
 
-import { fetchWithRetry, fetchWithTimeout, retryWithBackoff } from './retry';
+import { fetchWithRetry, retryWithBackoff } from './retry';
 import { REQUEST_TIMEOUT_MS } from './constants';
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY;

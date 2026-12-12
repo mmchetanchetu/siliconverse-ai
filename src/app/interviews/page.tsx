@@ -15,16 +15,7 @@ const interviewTypes = [
   { id: 'coding', label: 'Coding', icon: Code2, desc: 'Write SV/Verilog/Python' },
 ];
 
-const companies = [
-  { id: '', label: 'Custom' },
-  { id: 'nvidia', label: 'NVIDIA' },
-  { id: 'intel', label: 'Intel' },
-  { id: 'amd', label: 'AMD' },
-  { id: 'qualcomm', label: 'Qualcomm' },
-  { id: 'synopsys', label: 'Synopsys' },
-  { id: 'cadence', label: 'Cadence' },
-  { id: 'apple', label: 'Apple' },
-];
+const companies = [{ id: '', label: 'Custom' }, 'nvidia', 'intel', 'amd', 'qualcomm', 'synopsys', 'cadence', 'apple'];
 
 const domains = [
   { id: 'design-verification', label: 'Design Verification' },
@@ -55,7 +46,7 @@ export default function InterviewsPage() {
   const [level, setLevel] = useState('Beginner');
   const [company, setCompany] = useState('');
   const [type, setType] = useState('mixed');
-  const [topics, setTopics] = useState<string[]>([]);
+  const [topics, setTopics] = useState([]);
   const [questionCount, setQuestionCount] = useState(10);
 
   const handleCreate = async () => {
@@ -64,9 +55,8 @@ export default function InterviewsPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ domain, experience_level: level.toLowerCase(), company: company || null, interview_type: type, topics, question_count: questionCount }),
     });
-    const payload = await res.json();
-    const created = payload.data ?? payload;
-    if (created.id) window.location.href = `/interviews/${created.id}`;
+    const data = await res.json();
+    if (data.id) window.location.href = `/interviews/${data.id}`;
     else alert('Failed to create interview');
   };
 
@@ -94,7 +84,7 @@ export default function InterviewsPage() {
               <div>
                 <label className="block text-sm text-gray-400 mb-2">Company Style</label>
                 <select value={company} onChange={(e) => setCompany(e.target.value)} className="w-full px-4 py-3 rounded-xl border border-white/10 bg-navy-800 text-white focus:ring-2 focus:ring-blue-500 outline-none">
-                  {companies.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+                  {companies.map((c) => <option key={c} value={c}>{c || 'Custom'}</option>)}
                 </select>
               </div>
               <div>

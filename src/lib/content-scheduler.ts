@@ -7,13 +7,14 @@
 
 import { ragPipeline } from './rag-pipeline';
 import { db } from './db';
+import { DOMAINS } from './index';
 
 export interface ContentGenerationJob {
   domainId: string;
   domainName: string;
   domainSlug: string;
   topics: string[];
-  sources: string[];
+  sourceUrls: string[];
   priority: 'high' | 'medium' | 'low';
   status: 'pending' | 'in_progress' | 'completed' | 'failed';
   createdAt: Date;
@@ -164,14 +165,12 @@ export class ContentScheduler {
 
   async initializeJobs(): Promise<void> {
     for (const [domainSlug, config] of Object.entries(DOMAIN_CONTENT_SOURCES)) {
-      const domainName = domainSlug
-        .split('-')
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(' ');
+      const domain = DOMAINS.find(d => d.slug === domainSlug);
+      if (!domain) continue;
 
       const job: ContentGenerationJob = {
-        domainId: domainSlug,
-        domainName,
+        domainId: domain.slug,
+        domainName: domain.name,
         domainSlug,
         topics: config.topics,
         sources: config.sources,
@@ -190,7 +189,7 @@ export class ContentScheduler {
 
     // Sort by priority: high first
     const sortedJobs = [...this.jobs.values()].sort((a, b) => {
-      const priorityOrder: Record<string, number> = { high: 0, medium: 1, low: 2 };
+      const priorityOrder = { high: 0, medium: 1, low: 2 };
       return priorityOrder[a.priority] - priorityOrder[b.priority];
     });
 
