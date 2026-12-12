@@ -343,8 +343,8 @@ model InterviewQuestion {
   user_answer String?
   ai_analysis Json?
   score       Float?
-  missing_points String[]?
-  suggestions String[]?
+  missing_points String[]
+  suggestions String[]
   audio_url   String?
   audio_duration Int? // seconds
   transcript  String?
