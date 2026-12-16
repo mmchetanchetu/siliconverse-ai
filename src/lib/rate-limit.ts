@@ -7,18 +7,23 @@
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
 
-// Upstash Redis (free tier) — set these in Vercel env vars:
-// UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN
-const redis = new Redis({
-  url: process.env.UPSTASH_REDIS_REST_URL || '',
-  token: process.env.UPSTASH_REDIS_REST_TOKEN || '',
-});
+let redis: Redis | null = null;
+let ratelimit: Ratelimit | null = null;
 
-const ratelimit = new Ratelimit({
-  redis,
-  limiter: Ratelimit.slidingWindow(10, '60 s'), // 10 requests per 60 seconds
-  prefix: 'siliconverse:rl',
-});
+function getRedis() {
+  if (!redis && process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
+    redis = new Redis({
+      url: process.env.UPSTASH_REDIS_REST_URL,
+      token: process.env.UPSTASH_REDIS_REST_TOKEN,
+    });
+    ratelimit = new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(10, '60 s'), // 10 requests per 60 seconds
+      prefix: 'siliconverse:rl',
+    });
+  }
+  return ratelimit;
+}
 
 // In-memory fallback for development (no Upstash configured)
 const memoryStore = new Map<string, { count: number; resetAt: number }>();
@@ -42,8 +47,9 @@ function memoryRateLimit(identifier: string, limit: number = 10, windowMs: numbe
 
 export async function rateLimit(identifier: string, limit = 10, window = '60 s') {
   // Use Upstash if configured, otherwise fall back to memory
-  if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
-    const result = await ratelimit.limit(identifier);
+  const rl = getRedis();
+  if (rl) {
+    const result = await rl.limit(identifier);
     return {
       allowed: result.allowed,
       remaining: result.remaining,
