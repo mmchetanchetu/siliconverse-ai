@@ -114,14 +114,10 @@ export default function CommunityPage() {
   };
 
   const toggleBookmark = (id: string) => {
-    let saved = false;
-    setPosts((prev) =>
-      prev.map((p) => {
-        if (p.id !== id) return p;
-        saved = !p.bookmarked;
-        return { ...p, bookmarked: saved };
-      })
-    );
+    const post = posts.find((p) => p.id === id);
+    if (!post) return;
+    const saved = !post.bookmarked;
+    setPosts((prev) => prev.map((p) => (p.id === id ? { ...p, bookmarked: saved } : p)));
     setNotice(saved ? 'Post saved to your bookmarks.' : 'Post removed from your bookmarks.');
   };
 

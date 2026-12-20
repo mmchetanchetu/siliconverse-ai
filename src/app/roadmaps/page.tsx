@@ -47,7 +47,13 @@ export default function RoadmapsPage() {
   const overallProgress = computeProgress(activeRoadmapData);
 
   const updateActive = (updater: (roadmap: Roadmap) => Roadmap) => {
-    setRoadmaps((prev) => prev.map((r) => (r.id === activeRoadmapData.id ? { ...updater(r), progress: computeProgress(updater(r)) } : r)));
+    setRoadmaps((prev) =>
+      prev.map((r) => {
+        if (r.id !== activeRoadmapData.id) return r;
+        const next = updater(r);
+        return { ...next, progress: computeProgress(next) };
+      })
+    );
   };
 
   const handleGenerate = () => {
@@ -78,20 +84,20 @@ export default function RoadmapsPage() {
   };
 
   const handleNodeAction = (nodeId: string) => {
-    let message = '';
+    const node = activeRoadmapData.nodes.find((n) => n.id === nodeId);
+    if (!node) return;
+    const message = node.status === 'in_progress' ? `Completed "${node.topic}".` : `Started "${node.topic}".`;
     updateActive((r) => ({
       ...r,
       nodes: r.nodes.map((n) => {
         if (n.id !== nodeId) return n;
         if (n.status === 'in_progress') {
-          message = `Completed "${n.topic}".`;
           return { ...n, status: 'completed', score: n.score || 80, timeSpent: n.timeSpent || 60 };
         }
-        message = `Started "${n.topic}".`;
         return { ...n, status: 'in_progress' };
       }),
     }));
-    if (message) setNotice({ type: 'success', text: message });
+    setNotice({ type: 'success', text: message });
   };
 
   const handleNextTopic = () => {

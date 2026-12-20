@@ -79,6 +79,17 @@ const domainColors: Record<string, string> = {
   DFT: 'text-green-400 bg-green-500/10 border border-green-500/20',
 };
 
+// Deterministic date formatting so server-prerendered HTML matches the browser
+// (avoids locale/timezone hydration mismatches).
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 function buildCertificateHtml(cert: Certification) {
   return `<!doctype html>
 <html lang="en">
@@ -103,8 +114,8 @@ function buildCertificateHtml(cert: Certification) {
     <div class="domain">${cert.domain}</div>
     <p>This certifies that the holder has successfully completed the requirements for<br/><strong>${cert.title}</strong> (${cert.type.replace('_', ' ')}).</p>
     <div class="meta">
-      <div><strong>Issued</strong><br/>${new Date(cert.issued_at).toLocaleDateString()}</div>
-      <div><strong>Valid Until</strong><br/>${cert.valid_until ? new Date(cert.valid_until).toLocaleDateString() : 'Lifetime'}</div>
+      <div><strong>Issued</strong><br/>${formatDate(cert.issued_at)}</div>
+      <div><strong>Valid Until</strong><br/>${cert.valid_until ? formatDate(cert.valid_until) : 'Lifetime'}</div>
       <div><strong>Certificate ID</strong><br/><span class="id">SV-CERT-${cert.id}</span></div>
     </div>
   </div>
@@ -251,10 +262,10 @@ export default function CertificationsPage() {
                 <div className="flex justify-between items-center mb-4">
                   <div className="text-sm text-gray-400">
                     <span className="font-medium text-white">Issued:</span>
-                    <span className="ml-1">{new Date(cert.issued_at).toLocaleDateString()}</span>
+                    <span className="ml-1">{formatDate(cert.issued_at)}</span>
                   </div>
                   <span className="text-xs text-gray-500">
-                    {cert.valid_until ? `Expires: ${new Date(cert.valid_until).toLocaleDateString()}` : 'Lifetime'}
+                    {cert.valid_until ? `Expires: ${formatDate(cert.valid_until)}` : 'Lifetime'}
                   </span>
                 </div>
                 <div className="flex gap-2">

@@ -323,16 +323,16 @@ async function main() {
   // 5. Dashboard buttons
   // -------------------------------------------------------------------------
   const headerButtons = [
-    { name: 'Start Interview', target: '/interviews' },
-    { name: 'Browse Content', target: '/learning-hub' },
-    { name: 'View all', target: '/analytics' },
+    { testid: 'dashboard-header-interviews', name: 'Start Interview', target: '/interviews' },
+    { testid: 'dashboard-header-learning', name: 'Browse Content', target: '/learning-hub' },
+    { testid: 'dashboard-header-analytics', name: 'View all', target: '/analytics' },
   ];
   for (const action of headerButtons) {
     await step('Dashboard header', `"${action.name}" → ${action.target}`, async () => {
       currentPageLabel = '/dashboard';
       await goto('/dashboard');
       await page.waitForTimeout(800);
-      await page.getByRole('button', { name: action.name, exact: true }).click();
+      await page.locator(`[data-testid="${action.testid}"]`).click();
       await waitPath(action.target, 12000);
     });
   }
@@ -400,7 +400,7 @@ async function main() {
     await page.waitForTimeout(900);
     const text = await assertHealthyPage('Design Verification');
     assert(text.includes('SystemVerilog Basics'), 'SystemVerilog Basics topic missing');
-    assert(text.includes('14 Topics'), 'expected 14 DV topics');
+    assert(/14\s+topics/i.test(text), 'expected 14 DV topics');
   });
 
   await step('Learning Hub', 'Clicking a topic opens content panel with Example Code + Key Concepts', async () => {
@@ -721,12 +721,13 @@ async function main() {
   });
 
   await step('Resume', '"View Sample ATS Report" toggles the sample report', async () => {
+    const sampleHeading = page.getByRole('heading', { name: 'Sample ATS Report', exact: true });
     await page.getByRole('button', { name: /View Sample ATS Report/i }).click();
-    await page.getByText('Sample ATS Report').waitFor({ timeout: 6000 });
+    await sampleHeading.waitFor({ timeout: 6000 });
     const text = await bodyText();
     assert(text.includes('Top fix:'), 'sample report content missing');
     await page.getByRole('button', { name: /Hide Sample ATS Report/i }).click();
-    await page.getByText('Sample ATS Report').waitFor({ state: 'hidden', timeout: 6000 });
+    await sampleHeading.waitFor({ state: 'hidden', timeout: 6000 });
   });
 
   await step('Resume', 'Uploading a resume file runs analysis', async () => {

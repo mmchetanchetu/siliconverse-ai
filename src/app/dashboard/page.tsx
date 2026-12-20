@@ -75,6 +75,7 @@ export default function DashboardPage() {
             <div className="flex gap-3">
               <button
                 type="button"
+                data-testid="dashboard-header-interviews"
                 onClick={() => router.push('/interviews')}
                 className="px-6 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all flex items-center gap-2"
               >
@@ -83,6 +84,7 @@ export default function DashboardPage() {
               </button>
               <button
                 type="button"
+                data-testid="dashboard-header-learning"
                 onClick={() => router.push('/learning-hub')}
                 className="px-6 py-3 border border-white/10 bg-navy-800/50 text-white font-bold rounded-xl hover:bg-white/5 transition-all flex items-center gap-2"
               >
@@ -137,7 +139,7 @@ export default function DashboardPage() {
             <GlassCard className="lg:col-span-3 p-6">
               <div className="flex items-center justify-between mb-6">
                 <h3 className="font-bold text-white">Skill Overview</h3>
-                <button type="button" onClick={() => router.push('/analytics')} className="text-xs text-blue-400 hover:text-blue-300">View all</button>
+                <button type="button" data-testid="dashboard-header-analytics" onClick={() => router.push('/analytics')} className="text-xs text-blue-400 hover:text-blue-300">View all</button>
               </div>
               <SkillRadar data={skillData} />
             </GlassCard>
