@@ -138,7 +138,18 @@ async function gradeAnswer(question: string, answer: string, correctAnswer: stri
         'Grade this interview answer. Return JSON: { score: 0-100, technical_accuracy, completeness, missing_points, suggestions, feedback }',
         `Question: ${question}\nReference: ${correctAnswer}\nUser answer: ${answer}`
       );
-      const parsed = JSON.parse(response);
+      const cleaned = response
+        .trim()
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/, '');
+      let parsed: any = null;
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch {
+        const start = cleaned.indexOf('{');
+        const end = cleaned.lastIndexOf('}');
+        if (start >= 0 && end > start) parsed = JSON.parse(cleaned.slice(start, end + 1));
+      }
       if (parsed && typeof parsed.score === 'number') return parsed;
     } catch {
       // Fall through to the deterministic local grader.

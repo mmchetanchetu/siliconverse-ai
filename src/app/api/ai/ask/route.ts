@@ -8,7 +8,6 @@ import {
   error,
   unauthorized,
   rateLimited,
-  aiError,
   internalError,
 } from '@/lib/api-response';
 
@@ -44,19 +43,47 @@ export async function POST(req: NextRequest) {
 
   try {
     const response = await completeChat(systemPrompt, question);
-    let parsed: any;
-    try {
-      parsed = JSON.parse(response);
-    } catch {
-      parsed = {
-        beginner_explanation: response,
-        intermediate_explanation: response,
-        industry_explanation: response,
-        key_concepts: [],
-      };
-    }
+    const parsed = parseJsonLoose(response) || {
+      beginner_explanation: response,
+      intermediate_explanation: response,
+      industry_explanation: response,
+      key_concepts: [],
+    };
     return ok({ ...parsed, domain, experience_level });
   } catch (err: any) {
-    return aiError(err.message || 'AI service error');
+    // Degrade gracefully instead of returning a 500: give the learner a useful
+    // study framework even when the upstream AI provider is unavailable.
+    console.error('AI ask failed:', err?.message || err);
+    const topic = String(question).trim().slice(0, 140);
+    const fallback = `The live AI model is temporarily unavailable, but here is how to approach "${topic}":\n\n1. Define the core concept in one sentence using the terminology from your domain.\n2. Break it down into inputs, state, and outputs (or cause, mechanism, and effect).\n3. Walk through a small concrete example — for DV, describe the UVM component or SVA sequence; for STA, sketch the timing path and slack equation.\n4. Note the common interview pitfall and how you would verify it in simulation or on silicon.\n\nTry asking again in a moment for a full AI-generated explanation.`;
+    return ok({
+      beginner_explanation: fallback,
+      intermediate_explanation: fallback,
+      industry_explanation: fallback,
+      key_concepts: [],
+      domain,
+      experience_level,
+      fallback: true,
+    });
   }
+}
+
+function parseJsonLoose(text: string): any | null {
+  if (!text) return null;
+  const trimmed = text.trim();
+  const candidates = [trimmed];
+  const fenced = trimmed.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  if (fenced !== trimmed) candidates.push(fenced);
+  const start = fenced.indexOf('{');
+  const end = fenced.lastIndexOf('}');
+  if (start >= 0 && end > start) candidates.push(fenced.slice(start, end + 1));
+  for (const candidate of candidates) {
+    try {
+      const value = JSON.parse(candidate);
+      if (value && typeof value === 'object') return value;
+    } catch {
+      // try next candidate
+    }
+  }
+  return null;
 }
