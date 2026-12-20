@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Search, BookOpen, Code, GraduationCap, Play, ChevronRight } from 'lucide-react';
+import { Search, BookOpen, Code, GraduationCap, Play, ChevronRight, CheckCircle } from 'lucide-react';
 
 interface Domain {
   id: string;
@@ -285,24 +285,178 @@ endmodule`],
   },
 };
 
+const EXTRA_TOPICS: Record<string, Array<{ name: string; difficulty: Topic['difficulty'] }>> = {
+  'rtl-design': [
+    { name: 'Verilog Fundamentals', difficulty: 'beginner' },
+    { name: 'FSM Design', difficulty: 'beginner' },
+    { name: 'Clock Domain Crossing', difficulty: 'intermediate' },
+    { name: 'Pipelining & Retiming', difficulty: 'intermediate' },
+    { name: 'Low Power RTL', difficulty: 'advanced' },
+    { name: 'Synthesis & Constraints', difficulty: 'intermediate' },
+  ],
+  'physical-design': [
+    { name: 'Floorplanning', difficulty: 'beginner' },
+    { name: 'Placement', difficulty: 'beginner' },
+    { name: 'Clock Tree Synthesis (CTS)', difficulty: 'intermediate' },
+    { name: 'Routing', difficulty: 'intermediate' },
+    { name: 'STA Signoff', difficulty: 'advanced' },
+  ],
+  'analog-layout': [
+    { name: 'Matching Techniques', difficulty: 'beginner' },
+    { name: 'Common Centroid', difficulty: 'intermediate' },
+    { name: 'Guard Rings', difficulty: 'intermediate' },
+    { name: 'DRC & LVS', difficulty: 'intermediate' },
+    { name: 'Parasitic Extraction', difficulty: 'advanced' },
+  ],
+  'analog-design': [
+    { name: 'MOSFET Basics', difficulty: 'beginner' },
+    { name: 'Current Mirrors', difficulty: 'beginner' },
+    { name: 'Amplifier Topologies', difficulty: 'intermediate' },
+    { name: 'Bandgap References', difficulty: 'advanced' },
+  ],
+  'digital-design': [
+    { name: 'Boolean Logic', difficulty: 'beginner' },
+    { name: 'Combinational Circuits', difficulty: 'beginner' },
+    { name: 'Sequential Circuits', difficulty: 'beginner' },
+    { name: 'Counters & Shift Registers', difficulty: 'intermediate' },
+  ],
+  sta: [
+    { name: 'Setup/Hold Timing', difficulty: 'beginner' },
+    { name: 'Clock Uncertainty & Skew', difficulty: 'intermediate' },
+    { name: 'OCV & Derating', difficulty: 'advanced' },
+    { name: 'ECO Basics', difficulty: 'intermediate' },
+  ],
+  dft: [
+    { name: 'Scan Chains', difficulty: 'beginner' },
+    { name: 'ATPG', difficulty: 'intermediate' },
+    { name: 'BIST', difficulty: 'intermediate' },
+    { name: 'Boundary Scan (JTAG)', difficulty: 'intermediate' },
+  ],
+  fpga: [
+    { name: 'FPGA Architecture', difficulty: 'beginner' },
+    { name: 'Synthesis Flow', difficulty: 'beginner' },
+    { name: 'Timing Closure', difficulty: 'intermediate' },
+    { name: 'IP Cores & Interfaces', difficulty: 'intermediate' },
+  ],
+  embedded: [
+    { name: 'ARM Cortex-M', difficulty: 'beginner' },
+    { name: 'RTOS Basics', difficulty: 'intermediate' },
+    { name: 'Bare-Metal Programming', difficulty: 'beginner' },
+    { name: 'Peripherals & Interrupts', difficulty: 'intermediate' },
+  ],
+  architecture: [
+    { name: 'Pipelining', difficulty: 'beginner' },
+    { name: 'Memory Hierarchy', difficulty: 'intermediate' },
+    { name: 'Cache Coherency', difficulty: 'advanced' },
+    { name: 'Branch Prediction', difficulty: 'advanced' },
+  ],
+  soc: [
+    { name: 'Interconnect Protocols', difficulty: 'intermediate' },
+    { name: 'Power Management', difficulty: 'intermediate' },
+    { name: 'SoC Integration', difficulty: 'advanced' },
+  ],
+  lowpower: [
+    { name: 'UPF Basics', difficulty: 'beginner' },
+    { name: 'Power Domains', difficulty: 'intermediate' },
+    { name: 'Isolation & Retention', difficulty: 'intermediate' },
+    { name: 'Power-Aware Verification', difficulty: 'advanced' },
+  ],
+  emulation: [
+    { name: 'Emulator Architecture', difficulty: 'beginner' },
+    { name: 'FPGA Prototyping', difficulty: 'intermediate' },
+    { name: 'Debug Visibility', difficulty: 'intermediate' },
+  ],
+  linux: [
+    { name: 'Bash Scripting', difficulty: 'beginner' },
+    { name: 'Tcl for EDA', difficulty: 'beginner' },
+    { name: 'Perl Basics', difficulty: 'beginner' },
+    { name: 'Makefiles & Build Systems', difficulty: 'intermediate' },
+    { name: 'Regression Flows', difficulty: 'intermediate' },
+  ],
+  python: [
+    { name: 'Python Basics', difficulty: 'beginner' },
+    { name: 'Regression Automation', difficulty: 'intermediate' },
+    { name: 'Data Analysis', difficulty: 'intermediate' },
+  ],
+  'ai-semiconductor': [
+    { name: 'ML for EDA', difficulty: 'beginner' },
+    { name: 'AI-Driven Verification', difficulty: 'intermediate' },
+    { name: 'LLM for Chip Design', difficulty: 'intermediate' },
+    { name: 'ML Hardware Accelerators', difficulty: 'advanced' },
+  ],
+};
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function getTopicsForDomain(domainSlug: string): Topic[] {
+  if (TOPICS[domainSlug]?.length) return TOPICS[domainSlug];
+  return (EXTRA_TOPICS[domainSlug] || []).map((t, i) => ({
+    id: `${domainSlug}-${i + 1}`,
+    name: t.name,
+    slug: slugify(t.name),
+    difficulty: t.difficulty,
+    completed: false,
+  }));
+}
+
+function buildContent(topic: Topic, domainName: string) {
+  const raw = (SAMPLE_CONTENT as Record<string, any>)[topic.slug];
+  const body =
+    raw?.body ||
+    `## ${topic.name}\n\n**${topic.name}** is a core topic in ${domainName} at the ${topic.difficulty} level.\n\nIn this module you will learn the key concepts, common pitfalls, and how ${topic.name} is applied in real VLSI flows. Review the key concepts below, study the example, and then practice with a mock interview or the question bank.\n\n### What you will learn\n\n- The fundamentals of ${topic.name}\n- How ${topic.name} fits into the ${domainName} workflow\n- Typical interview questions and practical trade-offs`;
+  const fallbackCode = `// ${topic.name} — ${domainName}\n// Review the core concepts and practice with a hands-on example.\nmodule ${slugify(topic.name).replace(/-/g, '_')}_demo;\n  // Add your implementation and assertions here\nendmodule`;
+  return {
+    title: raw?.title || topic.name,
+    explanationLevel: raw?.explanationLevel || raw?.level || topic.difficulty,
+    body,
+    code: raw?.code || raw?.examples?.[0] || fallbackCode,
+    keyConcepts: raw?.keyConcepts || [topic.name, domainName, `${topic.difficulty} level`],
+  };
+}
+
 export default function LearningHubPage() {
   const [selectedDomain, setSelectedDomain] = useState('design-verification');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedTopic, setSelectedTopic] = useState(null);
+  const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [showContent, setShowContent] = useState(false);
 
-  const domain = DOMAINS.find(d => d.slug === selectedDomain);
-  const topics = selectedDomain ? TOPICS[selectedDomain] || [] : [];
-  const selectedTopicObj = topics.find(t => t.slug === selectedTopic);
-  const content = selectedTopicObj ? SAMPLE_CONTENT[selectedTopicObj.slug] : null;
+  const domain = DOMAINS.find((d) => d.slug === selectedDomain);
 
-  const handleDomainSelect = (domain: Domain) => {
-    setSelectedDomain(domain.slug);
+  const allTopics = DOMAINS.flatMap((d) =>
+    getTopicsForDomain(d.slug).map((t) => ({ ...t, domainSlug: d.slug, domainName: d.name }))
+  );
+  const query = searchQuery.trim().toLowerCase();
+  const searchResults = query
+    ? allTopics.filter(
+        (t) =>
+          t.name.toLowerCase().includes(query) ||
+          (t.domainName || '').toLowerCase().includes(query)
+      )
+    : null;
+  const topics = searchResults || getTopicsForDomain(selectedDomain);
+
+  const selectedTopicObj = allTopics.find(
+    (t) => t.domainSlug === selectedDomain && t.slug === selectedTopic
+  );
+  const content = showContent && selectedTopicObj ? buildContent(selectedTopicObj, selectedTopicObj.domainName) : null;
+
+  const handleDomainSelect = (selected: Domain) => {
+    setSelectedDomain(selected.slug);
     setSelectedTopic(null);
     setShowContent(false);
+    setSearchQuery('');
   };
 
-  const handleTopicSelect = (topic: Topic) => {
+  const handleTopicSelect = (topic: Topic & { domainSlug?: string }) => {
+    if (topic.domainSlug && topic.domainSlug !== selectedDomain) {
+      setSelectedDomain(topic.domainSlug);
+      setSearchQuery('');
+    }
     setSelectedTopic(topic.slug);
     setShowContent(true);
   };
@@ -336,18 +490,19 @@ export default function LearningHubPage() {
 
           {/* Domain Selector */}
           <div className="flex flex-wrap gap-3 mb-8">
-            {DOMAINS.map((domain) => (
+            {DOMAINS.map((d) => (
               <button
-                key={domain.id}
-                onClick={() => handleDomainSelect(domain)}
+                key={d.id}
+                type="button"
+                onClick={() => handleDomainSelect(d)}
                 className={`px-4 py-2 rounded-lg border text-sm font-medium transition-all ${
-                  selectedDomain === domain.slug
+                  selectedDomain === d.slug && !searchResults
                     ? 'bg-blue-500/20 border-blue-500 text-blue-400'
                     : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/5 hover:border-white/20'
                 }`}
               >
-                <span className="text-lg mr-2">{domain.icon}</span>
-                {domain.name}
+                <span className="text-lg mr-2">{d.icon}</span>
+                {d.name}
               </button>
             ))}
           </div>
@@ -361,21 +516,20 @@ export default function LearningHubPage() {
                   Domains
                 </h3>
                 <div className="space-y-2">
-                  {DOMAINS.map((domain) => (
+                  {DOMAINS.map((d) => (
                     <button
-                      key={domain.id}
-                      onClick={() => handleDomainSelect(domain)}
-                      className={`flex items-center gap-3 p-3 rounded-lg transition-all ${
-                        selectedDomain === domain.slug
+                      key={d.id}
+                      type="button"
+                      onClick={() => handleDomainSelect(d)}
+                      className={`w-full flex items-center gap-3 p-3 rounded-lg border transition-all text-left ${
+                        selectedDomain === d.slug && !searchResults
                           ? 'bg-blue-500/20 border-blue-500 text-white'
                           : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/5 hover:border-white/20'
                       }`}
                     >
-                      <span className="text-lg">{domain.icon}</span>
-                      <span className="text-sm">{domain.name}</span>
-                      <div className="ml-auto text-xs font-medium text-gray-400">
-                        {domain.progress}%
-                      </div>
+                      <span className="text-lg">{d.icon}</span>
+                      <span className="text-sm">{d.name}</span>
+                      <div className="ml-auto text-xs font-medium text-gray-400">{d.progress}%</div>
                     </button>
                   ))}
                 </div>
@@ -384,89 +538,115 @@ export default function LearningHubPage() {
 
             {/* Main Content */}
             <div className="lg:col-span-9 space-y-6">
-              {/* Topic List */}
               <div className="mb-6 flex items-center justify-between">
-                <h2 className="text-2xl font-bold text-white">{domain?.name || 'Select a domain'}</h2>
+                <h2 className="text-2xl font-bold text-white">
+                  {searchResults ? `Search results for "${searchQuery.trim()}"` : domain?.name || 'Select a domain'}
+                </h2>
                 <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">
                   {topics.length} Topics
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {topics.map((topic) => (
-                  <button
-                    key={topic.id}
-                    onClick={() => handleTopicSelect(topic)}
-                    className={`group relative p-6 rounded-xl border transition-all ${
-                      selectedTopic === topic.slug
-                        ? 'bg-blue-500/20 border-blue-500 text-white'
-                        : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/5 hover:border-white/20'
-                    }`}
-                  >
-                    <div className="flex items-start gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400">
-                        <GraduationCap className="w-5 h-5" />
+              {topics.length === 0 ? (
+                <GlassCard className="p-10 text-center text-gray-400">
+                  No topics match &quot;{searchQuery.trim()}&quot;. Try a different search term.
+                </GlassCard>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {topics.map((topic) => (
+                    <button
+                      key={`${'domainSlug' in topic ? topic.domainSlug : selectedDomain}-${topic.id}`}
+                      type="button"
+                      onClick={() => handleTopicSelect(topic)}
+                      className={`group relative p-6 rounded-xl border transition-all text-left ${
+                        selectedTopic === topic.slug && showContent
+                          ? 'bg-blue-500/20 border-blue-500 text-white'
+                          : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/5 hover:border-white/20'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3 mb-3">
+                        <div className="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400 shrink-0">
+                          <GraduationCap className="w-5 h-5" />
+                        </div>
+                        <div className="flex-1">
+                          <div className="font-bold text-white mb-1">{topic.name}</div>
+                          <div className="text-xs text-gray-500">
+                            {'domainName' in topic ? `${topic.domainName} • ` : ''}
+                            {topic.difficulty}
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex-1">
-                        <div className="font-bold text-white mb-1">{topic.name}</div>
-                        <div className="text-xs text-gray-500">{topic.difficulty}</div>
+                      <div className="absolute top-3 right-3">
+                        {topic.completed ? (
+                          <CheckCircle className="w-5 h-5 text-green-400" />
+                        ) : (
+                          <Play className="w-5 h-5 text-gray-400" />
+                        )}
                       </div>
-                    </div>
-                    <div className="absolute top-3 right-3">
-                      {topic.status === 'completed' ? (
-                        <CheckCircle className="w-5 h-5 text-green-400" />
-                      ) : (
-                        <Play className="w-5 h-5 text-gray-400" />
-                      )}
-                    </div>
-                  </button>
-                ))}
-              </div>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Content Detail */}
-            {showContent && selectedTopicObj && content && (
-              <GlassCard className="p-6">
-                <div className="flex items-start justify-between mb-6">
-                  <div>
-                    <h2 className="text-2xl font-bold text-white mb-1">{content.title}</h2>
-                    <div className="flex items-center gap-2">
-                      <span className={`text-xs px-2 py-1 rounded ${
-                        content.explanationLevel === 'beginner' ? 'bg-green-500/20 text-green-400' :
-                        content.explanationLevel === 'intermediate' ? 'text-yellow-400' : 'text-red-400'
-                      }`}>
-                        {content.explanationLevel}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="prose prose-invert text-gray-300 max-w-none mb-6 whitespace-pre-line">
-                  {content.body}
-                </div>
-
-                {content.code && (
-                  <div className="mb-6">
-                    <h3 className="text-lg font-bold text-white mb-2">Example Code</h3>
-                    <div className="h-64 overflow-auto border border-white/10 rounded-lg bg-navy-800/50 p-4 text-xs font-mono text-green-400">
-                      {content.code}
-                    </div>
-                  </div>
-                )}
-
-                {content.keyConcepts && content.keyConcepts.length > 0 && (
-                  <div className="mt-6">
-                    <h3 className="text-lg font-bold text-white mb-3">Key Concepts</h3>
-                    <div className="flex flex-wrap gap-2">
-                      {content.keyConcepts.map((c, i) => (
-                        <span key={i} className="px-2 py-1 rounded bg-white/10 text-blue-400 border border-blue-500/20 text-xs">
-                          {c}
+            {content && (
+              <div className="lg:col-span-12">
+                <GlassCard className="p-6">
+                  <div className="flex items-start justify-between mb-6">
+                    <div>
+                      <h2 className="text-2xl font-bold text-white mb-1">{content.title}</h2>
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`text-xs px-2 py-1 rounded ${
+                            content.explanationLevel === 'beginner'
+                              ? 'bg-green-500/20 text-green-400'
+                              : content.explanationLevel === 'intermediate'
+                              ? 'text-yellow-400 bg-yellow-500/10'
+                              : 'text-red-400 bg-red-500/10'
+                          }`}
+                        >
+                          {content.explanationLevel}
                         </span>
-                      ))}
+                      </div>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowContent(false);
+                        setSelectedTopic(null);
+                      }}
+                      className="text-sm text-gray-400 hover:text-white"
+                    >
+                      Close
+                    </button>
                   </div>
-                )}
-              </GlassCard>
+
+                  <div className="prose prose-invert text-gray-300 max-w-none mb-6 whitespace-pre-line">{content.body}</div>
+
+                  {content.code && (
+                    <div className="mb-6">
+                      <h3 className="text-lg font-bold text-white mb-2">Example Code</h3>
+                      <div className="h-64 overflow-auto border border-white/10 rounded-lg bg-navy-800/50 p-4 text-xs font-mono text-green-400">
+                        {content.code}
+                      </div>
+                    </div>
+                  )}
+
+                  {content.keyConcepts && content.keyConcepts.length > 0 && (
+                    <div className="mt-6">
+                      <h3 className="text-lg font-bold text-white mb-3">Key Concepts</h3>
+                      <div className="flex flex-wrap gap-2">
+                        {content.keyConcepts.map((c: string, i: number) => (
+                          <span key={i} className="px-2 py-1 rounded bg-white/10 text-blue-400 border border-blue-500/20 text-xs">
+                            {c}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </GlassCard>
+              </div>
             )}
           </div>
         </div>
@@ -474,5 +654,3 @@ export default function LearningHubPage() {
     </div>
   );
 }
-
-

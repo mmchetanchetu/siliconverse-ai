@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Award, Certificate, CheckCircle, Donut, ArrowRight, Shield, Download } from 'lucide-react';
+import { Award, CheckCircle, Donut, Download, X, FileText } from 'lucide-react';
 
 interface Certification {
   id: string;
@@ -63,38 +64,78 @@ const CERTIFICATIONS: Certification[] = [
     domain: 'Analog Layout',
     type: 'skill_assessment',
     issued_at: '2024-07-22',
-    valid_until: '2025-07-22',
+    valid_until: '2027-07-22',
     certificate_url: '/certs/analog-layout.pdf',
     verified: true,
   },
 ];
 
 const domainColors: Record<string, string> = {
-  'Design Verification': '#38bdf8',
-  'RTL Design': '#0ea5e9',
-  'Physical Design': '#4ade80',
-  'Analog Layout': '#38bdf8',
-  'Analog Design': '#38bdf8',
-  'Digital Design': '#0ea5e9',
-  STA: '#0ea5e9',
-  DFT: '#4ade80',
-  FPGA: '#38bdf8',
-  'Embedded Systems': '#4ade80',
-  'Computer Architecture': '#0ea5e9',
-  'SoC Design': '#38bdf8',
-  'Low Power Verification': '#4ade80',
-  'Emulation & Prototyping': '#0ea5e9',
-  'Linux & Scripting for VLSI': '#4ade80',
-  'Python Automation for VLSI': '#38bdf8',
-  'AI for Semiconductor Engineering': '#4ade80',
+  'Design Verification': 'text-sky-400 bg-sky-500/10 border border-sky-500/20',
+  'RTL Design': 'text-sky-400 bg-sky-500/10 border border-sky-500/20',
+  'Physical Design': 'text-green-400 bg-green-500/10 border border-green-500/20',
+  'Analog Layout': 'text-sky-400 bg-sky-500/10 border border-sky-500/20',
+  STA: 'text-sky-400 bg-sky-500/10 border border-sky-500/20',
+  DFT: 'text-green-400 bg-green-500/10 border border-green-500/20',
 };
 
-export default function CertificationsPage() {
-  const [filter, setFilter] = useState('all');
+function buildCertificateHtml(cert: Certification) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>${cert.title} — SiliconVerse AI Certificate</title>
+<style>
+  body { font-family: Georgia, serif; background: #0b1220; color: #e5e7eb; display: flex; min-height: 100vh; align-items: center; justify-content: center; margin: 0; padding: 24px; }
+  .cert { max-width: 760px; width: 100%; background: #111a2e; border: 2px solid #38bdf8; border-radius: 16px; padding: 48px; text-align: center; }
+  h1 { font-size: 16px; letter-spacing: 4px; text-transform: uppercase; color: #38bdf8; margin: 0 0 24px; }
+  h2 { font-size: 34px; margin: 0 0 8px; color: #fff; }
+  p { color: #9ca3af; line-height: 1.6; }
+  .domain { color: #38bdf8; font-size: 20px; font-weight: bold; margin: 16px 0 28px; }
+  .meta { display: flex; justify-content: space-between; border-top: 1px solid #1f2937; padding-top: 20px; margin-top: 32px; font-size: 13px; text-align: left; }
+  .id { font-family: Consolas, monospace; color: #38bdf8; }
+</style>
+</head>
+<body>
+  <div class="cert">
+    <h1>SiliconVerse AI — Verified Certificate</h1>
+    <h2>${cert.title}</h2>
+    <div class="domain">${cert.domain}</div>
+    <p>This certifies that the holder has successfully completed the requirements for<br/><strong>${cert.title}</strong> (${cert.type.replace('_', ' ')}).</p>
+    <div class="meta">
+      <div><strong>Issued</strong><br/>${new Date(cert.issued_at).toLocaleDateString()}</div>
+      <div><strong>Valid Until</strong><br/>${cert.valid_until ? new Date(cert.valid_until).toLocaleDateString() : 'Lifetime'}</div>
+      <div><strong>Certificate ID</strong><br/><span class="id">SV-CERT-${cert.id}</span></div>
+    </div>
+  </div>
+</body>
+</html>`;
+}
 
-  const filtered = CERTIFICATIONS.filter(
-    (c) => filter === 'all' || c.type === filter
-  );
+export default function CertificationsPage() {
+  const router = useRouter();
+  const [filter, setFilter] = useState('all');
+  const [requestOpen, setRequestOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const filtered = CERTIFICATIONS.filter((c) => filter === 'all' || c.type === filter);
+
+  const handleDownload = (cert: Certification) => {
+    const blob = new Blob([buildCertificateHtml(cert)], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `siliconverse-certificate-${cert.id}.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    setNotice(`Certificate "${cert.title}" downloaded.`);
+  };
+
+  const handleVerify = (cert: Certification) => {
+    router.push(`/certificates/verify/${cert.id}`);
+  };
 
   return (
     <div className="min-h-screen bg-navy-900 text-white">
@@ -111,12 +152,20 @@ export default function CertificationsPage() {
               </p>
             </div>
             <button
+              type="button"
+              onClick={() => setRequestOpen(true)}
               className="flex items-center gap-2 px-6 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all"
             >
               <Donut className="w-4 h-4 mr-2" />
               Request Certification
             </button>
           </div>
+
+          {notice && (
+            <div role="status" className="mb-6 flex items-center gap-2 p-3 rounded-lg bg-green-500/10 border border-green-500/20 text-green-400 text-sm">
+              <CheckCircle className="w-4 h-4 shrink-0" /> {notice}
+            </div>
+          )}
 
           {/* Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
@@ -133,7 +182,7 @@ export default function CertificationsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-xs font-medium text-gray-400 uppercase tracking-wider">Learning Certs</div>
-                  <div className="text-2xl font-bold text-white mt-1">{CERTIFICATIONS.filter(c => c.type === 'learning').length}</div>
+                  <div className="text-2xl font-bold text-white mt-1">{CERTIFICATIONS.filter((c) => c.type === 'learning').length}</div>
                 </div>
                 <Donut className="w-6 h-6 text-blue-400" />
               </div>
@@ -142,7 +191,7 @@ export default function CertificationsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-xs font-medium text-gray-400 uppercase tracking-wider">Interview Certs</div>
-                  <div className="text-2xl font-bold text-white mt-1">{CERTIFICATIONS.filter(c => c.type === 'interview').length}</div>
+                  <div className="text-2xl font-bold text-white mt-1">{CERTIFICATIONS.filter((c) => c.type === 'interview').length}</div>
                 </div>
                 <Award className="w-6 h-6 text-yellow-400" />
               </div>
@@ -151,7 +200,7 @@ export default function CertificationsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-xs font-medium text-gray-400 uppercase tracking-wider">Skill Assessments</div>
-                  <div className="text-2xl font-bold text-white mt-1">{CERTIFICATIONS.filter(c => c.type === 'skill_assessment').length}</div>
+                  <div className="text-2xl font-bold text-white mt-1">{CERTIFICATIONS.filter((c) => c.type === 'skill_assessment').length}</div>
                 </div>
                 <CheckCircle className="w-6 h-6 text-green-400" />
               </div>
@@ -159,10 +208,11 @@ export default function CertificationsPage() {
           </div>
 
           {/* Filters */}
-          <div className="flex gap-2 mb-8">
+          <div className="flex flex-wrap gap-2 mb-8">
             {['all', 'learning', 'interview', 'skill_assessment'].map((t) => (
               <button
                 key={t}
+                type="button"
                 onClick={() => setFilter(t)}
                 className={`px-4 py-2 rounded-lg font-medium transition-all ${
                   filter === t
@@ -170,7 +220,7 @@ export default function CertificationsPage() {
                     : 'bg-white/10 text-gray-400 hover:bg-white/5 hover:border-white/20 border border-white/10'
                 }`}
               >
-                {t.charAt(0).toUpperCase() + t.slice(1).replace('_', ' ')}
+                {t === 'all' ? 'All' : t.charAt(0).toUpperCase() + t.slice(1).replace('_', ' ')}
               </button>
             ))}
           </div>
@@ -178,21 +228,23 @@ export default function CertificationsPage() {
           {/* Certifications Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filtered.map((cert) => (
-              <GlassCard key={cert.id} className="p-6 hover:border-blue-500/50 transition-all cursor-pointer group">
+              <GlassCard key={cert.id} className="p-6 hover:border-blue-500/50 transition-all group">
                 <div className="flex items-start justify-between mb-4">
                   <div>
                     <h3 className="font-bold text-lg mb-2">{cert.title}</h3>
-                    <span className={`px-2 py-1 rounded text-xs font-bold ${
-                      domainColors[cert.domain]
-                    }`}>
+                    <span className={`px-2 py-1 rounded text-xs font-bold ${domainColors[cert.domain] || 'text-gray-300 bg-white/10 border border-white/10'}`}>
                       {cert.domain}
                     </span>
                   </div>
-                  <span className={`px-2 py-1 rounded text-xs ${
-                    cert.certification_type === 'learning' ? 'text-green-400 bg-green-500/10 border border-green-500/20' :
-                    cert.certification_type === 'interview' ? 'text-blue-400 bg-blue-500/10 border border-blue-500/20' :
-                      'text-purple-400 bg-purple-500/10 border border-purple-500/20'
-                  }`}>
+                  <span
+                    className={`px-2 py-1 rounded text-xs ${
+                      cert.type === 'learning'
+                        ? 'text-green-400 bg-green-500/10 border border-green-500/20'
+                        : cert.type === 'interview'
+                        ? 'text-blue-400 bg-blue-500/10 border border-blue-500/20'
+                        : 'text-purple-400 bg-purple-500/10 border border-purple-500/20'
+                    }`}
+                  >
                     {cert.type.replace('_', ' ')}
                   </span>
                 </div>
@@ -207,15 +259,19 @@ export default function CertificationsPage() {
                 </div>
                 <div className="flex gap-2">
                   <button
+                    type="button"
+                    onClick={() => handleDownload(cert)}
                     className="flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 text-sm text-gray-300 hover:bg-white/5 hover:text-white transition-all"
                   >
                     <Download className="w-4 h-4 mr-2" />
                     Download
                   </button>
                   <button
+                    type="button"
+                    onClick={() => handleVerify(cert)}
                     className="flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 text-sm text-blue-400 hover:bg-white/5 hover:text-blue-300 transition-colors"
                   >
-                    <VerifyIcon className="w-4 h-4 mr-2" />
+                    <VerifyIcon />
                     Verify
                   </button>
                 </div>
@@ -232,15 +288,61 @@ export default function CertificationsPage() {
                 Complete learning milestones, interviews, or skill assessments to earn your first certificate.
               </p>
               <button
-                className="px-6 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all"
+                type="button"
+                onClick={() => router.push('/learning-hub')}
+                className="px-6 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all inline-flex items-center gap-2"
               >
-                <Document className="w-4 h-4 mr-2" />
+                <FileText className="w-4 h-4" />
                 Start Learning
               </button>
             </GlassCard>
           )}
         </div>
       </div>
+
+      {/* Request Certification modal */}
+      {requestOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+          <div className="absolute inset-0 bg-black/60" onClick={() => setRequestOpen(false)} />
+          <div role="dialog" aria-modal="true" aria-label="Request Certification" className="relative z-10 w-full max-w-lg rounded-xl border border-white/10 bg-navy-800 p-8 shadow-2xl">
+            <div className="flex items-start justify-between mb-4">
+              <h2 className="text-xl font-bold text-white">Request a Certification</h2>
+              <button
+                type="button"
+                aria-label="Close dialog"
+                onClick={() => setRequestOpen(false)}
+                className="p-1 rounded text-gray-400 hover:text-white hover:bg-white/10"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-sm text-gray-400 mb-4">
+              SiliconVerse AI issues certifications automatically when you complete a learning roadmap, pass a mock interview, or finish a skill assessment.
+            </p>
+            <ul className="list-disc pl-5 text-sm text-gray-300 space-y-1 mb-6">
+              <li>Complete all topics in a roadmap to earn a Learning certificate.</li>
+              <li>Score 70+ in a mock interview to earn an Interview certificate.</li>
+              <li>Finish a domain skill assessment to earn a Skill Assessment certificate.</li>
+            </ul>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button
+                type="button"
+                onClick={() => router.push('/interviews')}
+                className="flex-1 px-5 py-3 bg-gradient-electric text-navy-900 font-bold rounded-lg"
+              >
+                Take a Mock Interview
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push('/learning-hub')}
+                className="flex-1 px-5 py-3 rounded-lg border border-white/10 text-white hover:bg-white/5"
+              >
+                Browse Learning Content
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -252,4 +354,3 @@ function VerifyIcon() {
     </svg>
   );
 }
-

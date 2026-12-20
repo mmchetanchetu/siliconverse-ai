@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
-import { Mic, Layers, Target, Play, Bug, Code2 } from 'lucide-react';
+import { Mic, Layers, Target, Play, Bug, Code2, Loader2, AlertCircle } from 'lucide-react';
 
 const interviewTypes = [
   { id: 'mixed', label: 'Mixed Mode', icon: Layers, desc: 'Random mix' },
@@ -42,22 +43,42 @@ const allTopics: Record<string, string[]> = {
 const experienceLevels = ['Beginner', 'Intermediate', 'Senior', 'Lead Engineer', 'Architect'];
 
 export default function InterviewsPage() {
+  const router = useRouter();
   const [domain, setDomain] = useState('design-verification');
   const [level, setLevel] = useState('Beginner');
   const [company, setCompany] = useState('');
   const [type, setType] = useState('mixed');
-  const [topics, setTopics] = useState([]);
+  const [topics, setTopics] = useState<string[]>([]);
   const [questionCount, setQuestionCount] = useState(10);
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleCreate = async () => {
-    const res = await fetch('/api/interviews', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ domain, experience_level: level.toLowerCase(), company: company || null, interview_type: type, topics, question_count: questionCount }),
-    });
-    const data = await res.json();
-    if (data.id) window.location.href = `/interviews/${data.id}`;
-    else alert('Failed to create interview');
+    if (creating) return;
+    setCreating(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/interviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ domain, experience_level: level.toLowerCase(), company: company || null, interview_type: type, topics, question_count: questionCount }),
+      });
+      const json = await res.json().catch(() => null);
+      const interview = json?.data;
+      if (res.ok && json?.success && interview?.id) {
+        router.push(`/interviews/${interview.id}`);
+      } else {
+        const msg = json?.error?.message || 'Failed to create interview';
+        setError(msg);
+        alert(msg);
+      }
+    } catch (err: any) {
+      const msg = err?.message || 'Network error while creating interview';
+      setError(msg);
+      alert(msg);
+    } finally {
+      setCreating(false);
+    }
   };
 
   return (
@@ -113,7 +134,20 @@ export default function InterviewsPage() {
               <label className="block text-sm text-gray-400 mb-2">Questions</label>
               <input type="number" value={questionCount} onChange={(e) => setQuestionCount(Math.min(Math.max(parseInt(e.target.value) || 1, 1), 30))} className="w-20 px-4 py-3 rounded-xl border border-white/10 bg-navy-800 text-white focus:ring-2 focus:ring-blue-500 outline-none" />
             </div>
-            <button onClick={handleCreate} className="w-full py-4 bg-gradient-electric text-navy-900 font-bold rounded-xl text-lg hover:scale-[1.02] transition-all shadow-lg shadow-blue-500/25">Start Interview</button>
+            {error && (
+              <div role="alert" className="mb-4 flex items-center gap-2 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+                <AlertCircle className="w-4 h-4 shrink-0" /> {error}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={handleCreate}
+              disabled={creating}
+              className="w-full py-4 bg-gradient-electric text-navy-900 font-bold rounded-xl text-lg hover:scale-[1.02] transition-all shadow-lg shadow-blue-500/25 disabled:opacity-60 disabled:hover:scale-100 flex items-center justify-center gap-2"
+            >
+              {creating && <Loader2 className="w-5 h-5 animate-spin" />}
+              {creating ? 'Creating Interview...' : 'Start Interview'}
+            </button>
           </GlassCard>
           <div className="grid md:grid-cols-4 gap-4">
             {interviewTypes.map((t) => {

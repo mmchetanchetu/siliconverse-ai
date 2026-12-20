@@ -14,14 +14,15 @@ export default function AIAssistantPage() {
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [activeLevel, setActiveLevel] = useState<'beginner' | 'intermediate' | 'expert'>('beginner');
+  const [activeLevel, setActiveLevel] = useState<'beginner' | 'intermediate' | 'advanced'>('beginner');
 
   const levels = ['beginner', 'intermediate', 'advanced'] as const;
 
   const sendMessage = async () => {
-    if (!input.trim()) return;
+    const question = input.trim();
+    if (!question || loading) return;
 
-    const userMsg: { role: 'user'; content: string } = { role: 'user', content: input };
+    const userMsg: { role: 'user'; content: string } = { role: 'user', content: question };
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
     setLoading(true);
@@ -31,16 +32,33 @@ export default function AIAssistantPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          question: input,
+          question,
           domain: 'design-verification',
           experience_level: activeLevel,
         }),
       });
-      const data = await res.json();
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error?.message || `Request failed (${res.status})`);
+      }
+      const payload = json.data || {};
+      const levelKey =
+        activeLevel === 'beginner'
+          ? 'beginner_explanation'
+          : activeLevel === 'intermediate'
+          ? 'intermediate_explanation'
+          : 'industry_explanation';
+      const content =
+        payload[levelKey] ||
+        payload.beginner_explanation ||
+        payload.explanation ||
+        payload.content ||
+        payload.response ||
+        'No response received';
 
       const assistantMsg: { role: 'assistant'; content: string } = {
         role: 'assistant',
-        content: data.explanation || data.content || data.response || 'No response received',
+        content: typeof content === 'string' ? content : JSON.stringify(content),
       };
       setMessages((prev) => [...prev, assistantMsg]);
     } catch (err: any) {
@@ -110,7 +128,11 @@ export default function AIAssistantPage() {
                         {msg.role === 'user' ? 'U' : 'AI'}
                       </div>
                     </div>
-                    <div className={`max-w-[80%] p-4 rounded-xl ${msg.role === 'user' ? 'bg-blue-500/20 text-white ml-auto' : 'bg-white/10 text-gray-300'}`}>
+                    <div
+                      data-testid="chat-message"
+                      data-role={msg.role}
+                      className={`max-w-[80%] p-4 rounded-xl whitespace-pre-wrap ${msg.role === 'user' ? 'bg-blue-500/20 text-white ml-auto' : 'bg-white/10 text-gray-300'}`}
+                    >
                       {msg.content}
                     </div>
                   </div>
@@ -130,6 +152,7 @@ export default function AIAssistantPage() {
               <div className="flex gap-2">
                 <input
                   type="text"
+                  data-testid="chat-input"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
@@ -137,6 +160,8 @@ export default function AIAssistantPage() {
                   className="flex-1 px-4 py-3 rounded-xl border border-white/10 bg-navy-800 text-white focus:ring-2 focus:ring-blue-500 outline-none"
                 />
                 <button
+                  type="button"
+                  aria-label="Send message"
                   onClick={sendMessage}
                   disabled={!input.trim() || loading}
                   className="px-6 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all flex items-center gap-2"

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
 import { SkillRadar } from '@/components/SkillRadar';
@@ -21,6 +22,7 @@ interface ActivityItem {
 }
 
 export default function DashboardPage() {
+  const router = useRouter();
   const [skillData, setSkillData] = useState([
     { domain: 'Design Verification', score: 85 },
     { domain: 'RTL Design', score: 72 },
@@ -71,11 +73,19 @@ export default function DashboardPage() {
               </p>
             </div>
             <div className="flex gap-3">
-              <button className="px-6 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => router.push('/interviews')}
+                className="px-6 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all flex items-center gap-2"
+              >
                 <Rocket className="w-4 h-4 mr-2" />
                 Start Interview
               </button>
-              <button className="px-6 py-3 border border-white/10 bg-navy-800/50 text-white font-bold rounded-xl hover:bg-white/5 transition-all flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => router.push('/learning-hub')}
+                className="px-6 py-3 border border-white/10 bg-navy-800/50 text-white font-bold rounded-xl hover:bg-white/5 transition-all flex items-center gap-2"
+              >
                 <BookOpen className="w-4 h-4 mr-2" />
                 Browse Content
               </button>
@@ -127,7 +137,7 @@ export default function DashboardPage() {
             <GlassCard className="lg:col-span-3 p-6">
               <div className="flex items-center justify-between mb-6">
                 <h3 className="font-bold text-white">Skill Overview</h3>
-                <button className="text-xs text-blue-400 hover:text-blue-300">View all</button>
+                <button type="button" onClick={() => router.push('/analytics')} className="text-xs text-blue-400 hover:text-blue-300">View all</button>
               </div>
               <SkillRadar data={skillData} />
             </GlassCard>
@@ -170,25 +180,32 @@ export default function DashboardPage() {
               <h3 className="font-bold text-white mb-6">Quick Actions</h3>
               <div className="grid grid-cols-2 gap-3">
                 <button
-                  onClick={() => {}}
+                  type="button"
+                  data-testid="quick-action-interviews" onClick={() => router.push('/interviews')}
                   className="flex flex-col items-center gap-2 p-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors cursor-pointer text-left"
                 >
                   <Code className="w-5 h-5 mb-2 text-blue-400" />
                   <span className="text-sm font-medium text-white">Start Interview</span>
                 </button>
                 <button
+                  type="button"
+                  data-testid="quick-action-learning" onClick={() => router.push('/learning-hub')}
                   className="flex flex-col items-center gap-2 p-3 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 transition-colors text-left"
                 >
                   <BookOpen className="w-5 h-5 mb-2 text-green-400" />
                   <span className="text-sm font-medium text-white">Browse Content</span>
                 </button>
                 <button
+                  type="button"
+                  data-testid="quick-action-certifications" onClick={() => router.push('/certifications')}
                   className="flex flex-col items-center gap-2 p-3 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 transition-colors text-left"
                 >
                   <Award className="w-5 h-5 mb-2 text-purple-400" />
                   <span className="text-sm font-medium text-white">View Certs</span>
                 </button>
                 <button
+                  type="button"
+                  data-testid="quick-action-analytics" onClick={() => router.push('/analytics')}
                   className="flex flex-col items-center gap-2 p-3 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 transition-colors text-left"
                 >
                   <AlertTriangle className="w-5 h-5 mb-2 text-amber-400" />

@@ -1,19 +1,21 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
 import { SkillRadar } from '@/components/SkillRadar';
 import { Rocket, Donut } from 'lucide-react';
 
 export default function LandingPage() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState('learning');
 
   const domains = [
-    { name: 'Design Verification', icon: '🔍', desc: 'UVM, Assertions, Coverage, Formal' },
-    { name: 'RTL Design', icon: '⚡', desc: 'SystemVerilog, FSM, CDC' },
-    { name: 'Physical Design', icon: '📐', icon: '📐', desc: 'Floorplanning, CTS, Routing, STA' },
-    { name: 'Analog Layout', icon: '🔌', iconColor: 'blue', desc: 'Matching, Common Centroid, Guard Rings' },
+    { name: 'Design Verification', icon: '🔍', description: 'UVM, Assertions, Coverage, Formal' },
+    { name: 'RTL Design', icon: '⚡', description: 'SystemVerilog, FSM, CDC' },
+    { name: 'Physical Design', icon: '📐', description: 'Floorplanning, CTS, Routing, STA' },
+    { name: 'Analog Layout', icon: '🔌', description: 'Matching, Common Centroid, Guard Rings' },
     { id: 'sta', name: 'STA', color: '#0ea5e9', icon: '⏱️', description: 'Timing Setup/Hold, Clock Uncertainty' },
     { id: 'dft', name: 'DFT', color: '#4ade80', icon: '🧪', description: 'Scan, ATPG, BIST, Boundary Scan' },
     { id: 'fpga', name: 'FPGA', color: '#38bdf8', icon: '🔧', description: 'Architecture, Synthesis, Implementation' },
@@ -51,11 +53,19 @@ export default function LandingPage() {
               World-class VLSI learning and interview platform. Master Design Verification, RTL Design, Physical Design, Analog Layout, STA, DFT, FPGA, and more with AI-powered coaching and voice-based interviews.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <button className="px-6 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => router.push('/learning-hub')}
+                className="px-6 py-3 bg-gradient-electric text-navy-900 font-bold rounded-xl hover:scale-[1.02] transition-all flex items-center gap-2"
+              >
                 <Rocket className="w-4 h-4 mr-2" />
                 Start Learning
               </button>
-              <button className="px-6 py-3 border border-white/10 text-white font-bold rounded-lg hover:bg-white/5 hover:text-white transition-all">
+              <button
+                type="button"
+                onClick={() => router.push('/design-verification')}
+                className="px-6 py-3 border border-white/10 text-white font-bold rounded-lg hover:bg-white/5 hover:text-white transition-all"
+              >
                 <Donut className="w-4 h-4 mr-2" />
                 View Documentation
               </button>
@@ -75,7 +85,14 @@ export default function LandingPage() {
         {/* Domains Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-8">
           {domains.map((d) => (
-            <div key={d.id} className="p-4 rounded-lg border border-white/10 hover:border-blue-500/50 hover:bg-white/5 cursor-pointer transition-all group">
+            <div
+              key={d.name}
+              role="button"
+              tabIndex={0}
+              onClick={() => router.push('/learning-hub')}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') router.push('/learning-hub'); }}
+              className="p-4 rounded-lg border border-white/10 hover:border-blue-500/50 hover:bg-white/5 cursor-pointer transition-all group"
+            >
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-8 h-8 rounded-lg flex items-center justify-center text-blue-400 bg-blue-500/10">
                   {d.icon}

@@ -1,24 +1,24 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
-import {
-  ok,
-  error,
-  unauthorized,
-  internalError,
-} from '@/lib/api-response';
+import { generateInterviewQuestions } from '@/lib/interview-questions';
+import { ok, error, unauthorized, internalError } from '@/lib/api-response';
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   const session = await getServerSession(authOptions);
   if (!(session as any)?.user?.id) return unauthorized();
   const userId = (session as any).user.id;
 
   try {
-    const interviews = await db.interviews.findMany({
+    const interviews = await db.interview.findMany({
       where: { user_id: userId },
       orderBy: { started_at: 'desc' },
       take: 20,
+      include: {
+        domain: true,
+        _count: { select: { questions: true } },
+      },
     });
     return ok(interviews);
   } catch (err: any) {
@@ -31,66 +31,66 @@ export async function POST(req: NextRequest) {
   if (!(session as any)?.user?.id) return unauthorized();
   const userId = (session as any).user.id;
 
-  let body;
-  try { body = await req.json(); } catch {
+  let body: any;
+  try {
+    body = await req.json();
+  } catch {
     return error('VALIDATION_ERROR', 'Invalid JSON body', 400);
   }
 
-  const { domain, experience_level, question_count = 5 } = body;
+  const domainSlug = typeof body.domain === 'string' ? body.domain : '';
+  const rawLevel = typeof body.experience_level === 'string' ? body.experience_level.toLowerCase() : 'beginner';
+  const levelMap: Record<string, string> = {
+    beginner: 'beginner',
+    intermediate: 'intermediate',
+    senior: 'senior',
+    'lead engineer': 'lead',
+    lead: 'lead',
+    architect: 'architect',
+  };
+  const experienceLevel = levelMap[rawLevel] || 'beginner';
+
+  const allowedTypes = ['mcq', 'descriptive', 'voice', 'debugging', 'scenario', 'architecture', 'mixed', 'coding'];
+  const interviewType = allowedTypes.includes(body.interview_type) ? body.interview_type : 'mixed';
+  const company = typeof body.company === 'string' && body.company.trim() ? body.company.trim() : null;
+  const questionCount = Math.max(1, Math.min(parseInt(body.question_count, 10) || 5, 30));
 
   try {
-    const questions = await generateQuestions(domain, experience_level, question_count);
+    let domainId: string | null = null;
+    if (domainSlug) {
+      const domain = await db.domain.findUnique({ where: { slug: domainSlug } });
+      domainId = domain?.id ?? null;
+    }
 
-    const interview = await db.interviews.create({
+    const templates = generateInterviewQuestions(domainSlug, questionCount, interviewType);
+
+    const interview = await db.interview.create({
       data: {
         user_id: userId,
-        domain_id: domain,
-        experience_level,
+        domain_id: domainId,
+        experience_level: experienceLevel,
+        company,
+        interview_type: interviewType,
         status: 'in_progress',
+        questions: {
+          create: templates.map((q, i) => ({
+            question_text: q.question,
+            question_type: q.type,
+            difficulty: q.difficulty,
+            options: q.options ?? undefined,
+            correct_answer: q.correct_answer ?? null,
+            order_index: i,
+          })),
+        },
       },
       include: {
-        questions: true,
+        domain: true,
+        questions: { orderBy: { order_index: 'asc' } },
       },
     });
 
-    await db.interview_questions.createMany({
-      data: questions.map((q, i) => ({
-        interview_id: interview.id,
-        question_text: q.question,
-        question_type: q.type,
-        difficulty: 'intermediate',
-        correct_answer: q.correct_answer || '',
-        options: q.options || [],
-        order_index: i,
-      })),
-    });
-
-    return ok(interview);
+    return ok({ ...interview, interview_questions: interview.questions });
   } catch (err: any) {
     return internalError(`Failed to create interview: ${err.message}`);
   }
-}
-
-async function generateQuestions(domain: string, level: string, count: number) {
-  const questionTemplates: Record<string, any[]> = {
-    'design-verification': [
-      { question: 'What is a UVM sequencer?', type: 'mcq', options: ['A driver', 'A sequencer that controls stimulus', 'A monitor', 'A scoreboard'], correct_answer: 'A sequencer that controls stimulus' },
-      { question: 'What is the purpose of assertions in DV?', type: 'descriptive', correct_answer: 'Assertions verify design behavior against specifications at runtime.' },
-    ],
-    'rtl-design': [
-      { question: 'What is clock domain crossing?', type: 'descriptive', correct_answer: 'CDC is the process of transferring data between different clock domains.' },
-    ],
-    'sta': [
-      { question: 'What is setup violation?', type: 'descriptive', correct_answer: 'Setup violation occurs when data arrives too late at the capture flop before the clock edge.' },
-    ],
-    'analog-layout': [
-      { question: 'What is common centroid layout?', type: 'descriptive', correct_answer: 'Common centroid is a layout technique used to match devices by symmetry.' },
-    ],
-    'fpga': [
-      { question: 'What is an FPGA?', type: 'mcq', options: ['Field Programmable Gate Array', 'Fixed Programming Gate Array', 'Flexible Programmable Gate', 'Fast Processing Gate Array'], correct_answer: 'Field Programmable Gate Array' },
-    ],
-  };
-
-  const domainQuestions = questionTemplates[domain] || questionTemplates['design-verification'];
-  return questions.slice(0, Math.min(count, questionTemplates[domain].length || questionTemplates['design-verification'].length));
 }
