@@ -52,7 +52,7 @@ export async function signInAction(formData: FormData) {
   }
 
   await createSession(user.id, user.email, user.name || '');
-  return { success: true };
+  redirect('/dashboard');
 }
 
 export async function signUp(formData: FormData) {
@@ -79,7 +79,7 @@ export async function signUp(formData: FormData) {
   });
 
   await createSession(newUser.id, newUser.email, newUser.name || '');
-  return { success: true };
+  redirect('/dashboard');
 }
 
 export async function signOutAction() {
