@@ -25,6 +25,7 @@ model Profile {
   email_verified    Boolean   @default(false)
   email_verification_token String?
   email_verification_expires DateTime?
+  passwordHash      String?
 
   // Profile info
   bio               String?
