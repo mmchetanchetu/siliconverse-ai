@@ -1,36 +1,70 @@
 'use client';
 
 import { useState } from 'react';
-import { signInAction as signIn, signUp } from '@/lib/actions';
+import { signIn } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import { registerUser } from '@/lib/actions';
 import { Mail, Lock } from 'lucide-react';
 import { GlassCard } from '@/components/GlassCard';
 
 export default function AuthPage() {
-  const [mode, setMode] = useState('signin');
+  const router = useRouter();
+  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
 
-    const formData = new FormData();
-    formData.append('email', email);
-    formData.append('password', password);
-    if (mode === 'signup') {
-      formData.append('full_name', fullName);
-    }
+    const normalizedEmail = email.trim().toLowerCase();
 
-    const res = mode === 'signup' ? await signUp(formData) : await signIn(formData);
+    try {
+      if (mode === 'signup') {
+        const formData = new FormData();
+        formData.append('email', normalizedEmail);
+        formData.append('password', password);
+        formData.append('full_name', fullName.trim());
 
-    if (res.error) {
-      setError(res.error);
+        const res = await registerUser(formData);
+        if (res?.error) {
+          setError(res.error);
+          return;
+        }
+      }
+
+      const result = await signIn('credentials', {
+        email: normalizedEmail,
+        password,
+        redirect: false,
+      });
+
+      if (!result || result.error) {
+        setError(
+          mode === 'signup'
+            ? 'Account created, but automatic sign-in failed. Please sign in.'
+            : 'Invalid email or password'
+        );
+        return;
+      }
+
+      router.push('/dashboard');
+      router.refresh();
+    } catch (err) {
+      console.error('Auth failed:', err);
+      setError('Something went wrong. Please check your connection and try again.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
+  }
+
+  function switchMode(next: 'signin' | 'signup') {
+    setMode(next);
+    setError(null);
   }
 
   return (
@@ -54,51 +88,60 @@ export default function AuthPage() {
           <form onSubmit={handleSubmit} className="space-y-5">
             {mode === 'signup' && (
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1">
+                <label htmlFor="fullName" className="block text-sm font-medium text-gray-300 mb-1">
                   Full Name
                 </label>
                 <input
+                  id="fullName"
+                  name="fullName"
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   required
+                  autoComplete="name"
                   className="w-full px-4 py-3 rounded-xl border border-white/10 bg-navy-800 text-white focus:ring-2 focus:ring-blue-500 outline-none"
                   placeholder="John Doe"
                 />
               </div>
             )}
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1 flex items-center gap-2">
+              <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-1 flex items-center gap-2">
                 <Mail className="w-4 h-4" />
                 Email
               </label>
               <input
+                id="email"
+                name="email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                autoComplete="email"
                 className="w-full px-4 py-3 rounded-xl border border-white/10 bg-navy-800 text-white focus:ring-2 focus:ring-blue-500 outline-none"
                 placeholder="john@example.com"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1 flex items-center gap-2">
+              <label htmlFor="password" className="block text-sm font-medium text-gray-300 mb-1 flex items-center gap-2">
                 <Lock className="w-4 h-4" />
                 Password
               </label>
               <input
+                id="password"
+                name="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={6}
+                autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
                 className="w-full px-4 py-3 rounded-xl border border-white/10 bg-navy-800 text-white focus:ring-2 focus:ring-blue-500 outline-none"
                 placeholder="••••••••"
               />
             </div>
 
             {error && (
-              <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+              <div role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
                 {error}
               </div>
             )}
@@ -115,9 +158,10 @@ export default function AuthPage() {
           <div className="mt-6 text-center text-sm text-gray-400">
             {mode === 'signin' ? (
               <>
-                Don't have an account?{' '}
+                Don&apos;t have an account?{' '}
                 <button
-                  onClick={() => setMode('signup')}
+                  type="button"
+                  onClick={() => switchMode('signup')}
                   className="text-blue-400 hover:text-blue-300 font-medium"
                 >
                   Sign up
@@ -127,7 +171,8 @@ export default function AuthPage() {
               <>
                 Already have an account?{' '}
                 <button
-                  onClick={() => setMode('signin')}
+                  type="button"
+                  onClick={() => switchMode('signin')}
                   className="text-blue-400 hover:text-blue-300 font-medium"
                 >
                   Sign in
@@ -140,4 +185,3 @@ export default function AuthPage() {
     </div>
   );
 }
-
