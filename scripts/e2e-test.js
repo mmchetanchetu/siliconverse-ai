@@ -509,6 +509,13 @@ async function main() {
     await page.waitForTimeout(800);
     await page.getByTestId('topic-card-sta-eco-basics').click();
     await page.getByTestId('lesson-drawer').waitFor({ timeout: 10000 });
+
+    // Start from a known-incomplete state in case an earlier run was interrupted.
+    if ((await page.getByRole('button', { name: 'Completed', exact: true }).count()) === 1) {
+      await page.getByRole('button', { name: 'Completed', exact: true }).click();
+      await page.getByRole('button', { name: 'Mark as complete' }).waitFor({ timeout: 10000 });
+    }
+
     await page.getByRole('button', { name: 'Mark as complete' }).click();
     await page.getByRole('button', { name: 'Completed', exact: true }).waitFor({ timeout: 10000 });
     await page.getByRole('button', { name: 'Close lesson' }).click();
@@ -1076,16 +1083,19 @@ async function main() {
     await page.setViewportSize({ width: 390, height: 844 });
     await goto('/dashboard');
     await page.waitForTimeout(1000);
-    const closedBox = await page.locator('aside').boundingBox();
+    // Scope to the Navigation drawer: Learning Hub also renders its own <aside>
+    // for the desktop domain list (hidden on mobile but present in the DOM).
+    const sidebar = page.locator('aside:has(button[aria-label="Close navigation menu"])');
+    const closedBox = await sidebar.boundingBox();
     assert(!closedBox || closedBox.x < 0, `sidebar should start off-screen (x=${closedBox && closedBox.x})`);
     await page.getByRole('button', { name: 'Open navigation menu' }).click();
     await page.waitForTimeout(600);
-    const box = await page.locator('aside').boundingBox();
+    const box = await sidebar.boundingBox();
     assert(box && box.x >= 0, `sidebar not visible after opening (x=${box && box.x})`);
-    await page.locator('aside a[href="/learning-hub"]').click();
+    await sidebar.locator('a[href="/learning-hub"]').click();
     await waitPath('/learning-hub', 15000);
     await page.waitForTimeout(600);
-    const afterBox = await page.locator('aside').boundingBox();
+    const afterBox = await sidebar.boundingBox();
     assert(!afterBox || afterBox.x < 0, 'sidebar did not close after navigating');
     await page.setViewportSize({ width: 1440, height: 900 });
   });
