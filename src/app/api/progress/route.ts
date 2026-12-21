@@ -20,9 +20,9 @@ export async function GET(req: NextRequest) {
   try {
     if (type === 'dashboard') {
       const [progress, interviews, skills] = await Promise.all([
-        db.userProgress.findMany({ where: { userId } }),
-        db.interview.findMany({ where: { userId } }),
-        db.skillScore.findMany({ where: { userId }, include: { domain: true } }),
+        db.userProgress.findMany({ where: { user_id: userId } }),
+        db.interview.findMany({ where: { user_id: userId } }),
+        db.skillScore.findMany({ where: { user_id: userId }, include: { domain: true } }),
       ]);
 
       return ok({
@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
         total_content: progress.length,
         total_interviews: interviews.length,
         avg_score: interviews.length
-          ? Math.round(interviews.reduce((sum: number, i: any) => sum + (i.totalScore || 0), 0) / interviews.length)
+          ? Math.round(interviews.reduce((sum: number, i: any) => sum + (i.total_score || 0), 0) / interviews.length)
           : 0,
         skill_scores: skills.map(s => ({ domain: s.domain?.name || 'Unknown', score: s.score })),
       });
@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
 
     if (type === 'skill-scores') {
       const skills = await db.skillScore.findMany({
-        where: { userId },
+        where: { user_id: userId },
         include: { domain: true },
       });
       return ok(skills.map(s => ({ domain: s.domain?.name || 'Unknown', score: s.score })));
@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
 
     if (type === 'streak') {
       const data = await db.userProgress.findMany({
-        where: { userId },
+        where: { user_id: userId },
         select: { last_accessed: true },
         orderBy: { last_accessed: 'desc' },
       });

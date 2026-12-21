@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -15,6 +15,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
+    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
     const [
       totalUsers,
       activeUsers,
@@ -25,19 +26,20 @@ export async function GET(req: NextRequest) {
       avgInterviewScore,
       topDomains,
     ] = await Promise.all([
-      db.profiles.count(),
-      db.profiles.count({ where: { last_accessed: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } } }),
-      db.profiles.count({ where: { subscription_tier: 'premium' } }),
-      db.interviews.count(),
-      db.learning_content.count(),
-      db.certifications.count(),
-      db.interviews.aggregate({
+      db.profile.count(),
+      db.profile.count({ where: { last_active_date: { gte: weekAgo } } }),
+      db.profile.count({ where: { subscription_tier: 'premium' } }),
+      db.interview.count(),
+      db.learningContent.count(),
+      db.certification.count(),
+      db.interview.aggregate({
         where: { total_score: { not: null } },
-        _avg: { technical_accuracy: true },
+        _avg: { total_score: true },
       }),
-      db.interviews.groupBy({
+      db.interview.groupBy({
         by: ['domain_id'],
-        _count: true,
+        where: { domain_id: { not: null } },
+        _count: { _all: true },
         orderBy: { _count: { domain_id: 'desc' } },
         take: 5,
       }),
@@ -45,10 +47,12 @@ export async function GET(req: NextRequest) {
 
     const topDomainsWithNames = await Promise.all(
       topDomains.map(async (d) => {
-        const domain = await db.domain.findUnique({ where: { id: d.domain_id } });
+        const domain = d.domain_id
+          ? await db.domain.findUnique({ where: { id: d.domain_id } })
+          : null;
         return {
           domain: domain?.name || 'Unknown',
-          count: d._count.domain_id,
+          count: d._count._all,
         };
       }),
     );
@@ -60,8 +64,8 @@ export async function GET(req: NextRequest) {
       totalInterviews,
       totalContent,
       totalCertifications,
-      avgInterviewScore: avgInterviewScore._avg.technical_accuracy
-        ? Math.round(avgInterviewScore._avg.technical_accuracy * 100) / 100
+      avgInterviewScore: avgInterviewScore._avg.total_score
+        ? Math.round(avgInterviewScore._avg.total_score * 100) / 100
         : 0,
       topDomains: topDomainsWithNames,
     });

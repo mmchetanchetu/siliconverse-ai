@@ -311,12 +311,17 @@ async function main() {
     await waitPath('/learning-hub', 12000);
   });
 
-  await step('Landing buttons', 'Domain card "DFT" navigates to /learning-hub', async () => {
+  await step('Landing buttons', 'Domain card "DFT" deep-links to /learning-hub?domain=dft', async () => {
     currentPageLabel = '/';
     await goto('/');
     const card = page.locator('[role="button"]').filter({ hasText: 'DFT' }).first();
     await card.click();
-    await waitPath('/learning-hub', 12000);
+    await page.waitForURL(
+      (url) => url.pathname === '/learning-hub' && url.searchParams.get('domain') === 'dft',
+      { timeout: 12000 }
+    );
+    await page.waitForTimeout(700);
+    assert((await bodyText()).includes('Scan Chains'), 'DFT topics not shown after domain deep link');
   });
 
   // -------------------------------------------------------------------------
@@ -394,51 +399,134 @@ async function main() {
   // -------------------------------------------------------------------------
   // 7. Learning Hub
   // -------------------------------------------------------------------------
-  await step('Learning Hub', 'Default domain shows Design Verification topics', async () => {
+  await step('Learning Hub', 'Default domain shows Design Verification topics + catalog stats', async () => {
     currentPageLabel = '/learning-hub';
     await goto('/learning-hub');
     await page.waitForTimeout(900);
     const text = await assertHealthyPage('Design Verification');
     assert(text.includes('SystemVerilog Basics'), 'SystemVerilog Basics topic missing');
     assert(/14\s+topics/i.test(text), 'expected 14 DV topics');
+    assert(/80 lessons/.test(text), 'catalog lesson count missing');
   });
 
-  await step('Learning Hub', 'Clicking a topic opens content panel with Example Code + Key Concepts', async () => {
-    await page.getByRole('button', { name: /SystemVerilog Basics/ }).first().click();
-    await page.getByText('Example Code').waitFor({ timeout: 10000 });
+  await step('Learning Hub', 'Opening a topic renders markdown lesson + key concepts in a drawer', async () => {
+    await page.getByTestId('topic-card-design-verification-systemverilog-basics').click();
+    await page.getByTestId('lesson-drawer').waitFor({ timeout: 10000 });
     const text = await bodyText();
-    assert(text.includes('Key Concepts'), 'Key Concepts missing in content');
-    assert(text.includes('logic'), 'content body missing');
-    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    assert(text.toLowerCase().includes('key concepts'), 'Key Concepts missing in lesson drawer');
+    assert(text.toLowerCase().includes('systemverilog / verilog'), 'code block language label missing');
+    assert(text.includes('Overview'), 'rendered markdown heading missing');
+    assert(!text.includes('## Overview'), 'markdown is being shown as raw text');
+    assert(text.includes('Practice this topic'), 'practice links missing');
+    await page.getByRole('button', { name: 'Close lesson' }).click();
     await page.waitForTimeout(400);
-    assert(!(await bodyText()).includes('Example Code'), 'content panel did not close');
+    assert((await page.getByTestId('lesson-drawer').count()) === 0, 'lesson drawer did not close');
   });
 
-  await step('Learning Hub', 'Switching domain to RTL Design shows RTL topics + content', async () => {
+  await step('Learning Hub', 'Escape closes the lesson drawer and removes the topic URL param', async () => {
+    await page.getByTestId('topic-card-design-verification-systemverilog-basics').click();
+    await page.getByTestId('lesson-drawer').waitFor({ timeout: 10000 });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    assert((await page.getByTestId('lesson-drawer').count()) === 0, 'Escape did not close the drawer');
+    assert(!new URL(page.url()).searchParams.get('topic'), 'topic param still present after closing');
+  });
+
+  await step('Learning Hub', 'Prev/Next topic navigation works inside the drawer', async () => {
+    await page.getByTestId('topic-card-design-verification-systemverilog-basics').click();
+    await page.getByTestId('lesson-drawer').waitFor({ timeout: 10000 });
+    await page.getByRole('button', { name: /Next topic: OOP Concepts/ }).click();
+    await page.waitForTimeout(400);
+    assert((await bodyText()).includes('OOP Concepts'), 'next topic did not open');
+    await page.getByRole('button', { name: /Previous topic: SystemVerilog Basics/ }).click();
+    await page.waitForTimeout(400);
+    assert((await bodyText()).includes('SystemVerilog Basics'), 'previous topic did not open');
+    await page.getByRole('button', { name: 'Close lesson' }).click();
+  });
+
+  await step('Learning Hub', 'Switching domain to RTL Design shows real RTL content and updates the URL', async () => {
     await page.getByRole('button', { name: /RTL Design/ }).first().click();
     await page.waitForTimeout(500);
+    assert(new URL(page.url()).searchParams.get('domain') === 'rtl-design', 'domain not reflected in URL');
+    assert((await bodyText()).includes('Verilog Fundamentals'), 'RTL topic missing after domain switch');
+    await page.getByTestId('topic-card-rtl-design-verilog-fundamentals').click();
+    await page.getByTestId('lesson-drawer').waitFor({ timeout: 10000 });
     const text = await bodyText();
-    assert(text.includes('Verilog Fundamentals'), 'RTL topic missing after domain switch');
-    await page.getByRole('button', { name: /Verilog Fundamentals/ }).first().click();
-    await page.getByText('Example Code').waitFor({ timeout: 10000 });
-    assert((await bodyText()).includes('What you will learn'), 'fallback content body not shown');
+    assert(text.includes('Core building blocks'), 'topic-specific RTL content not shown');
+    assert(text.includes('always_ff'), 'RTL code example not rendered');
+    assert(!text.includes('What you will learn'), 'placeholder fallback content still shown');
+    await page.getByRole('button', { name: 'Close lesson' }).click();
   });
 
-  await step('Learning Hub', 'Search "ATPG" finds and opens topic', async () => {
+  await step('Learning Hub', 'Deep link ?domain=dft&topic=atpg opens the ATPG lesson directly', async () => {
+    await goto('/learning-hub?domain=dft&topic=atpg');
+    await page.getByTestId('lesson-drawer').waitFor({ timeout: 10000 });
+    const text = await bodyText();
+    assert(text.includes('ATPG'), 'ATPG drawer missing');
+    assert(text.includes('Fault models'), 'ATPG lesson body not rendered');
+    assert(text.includes('ATPG flow'), 'ATPG lesson section missing');
+    await page.keyboard.press('Escape');
+  });
+
+  await step('Learning Hub', 'Search "ATPG" finds and opens the DFT topic', async () => {
     await goto('/learning-hub');
     await page.waitForTimeout(800);
-    await page.getByPlaceholder(/Search topics, concepts/i).fill('ATPG');
+    await page.getByLabel('Search learning topics').fill('ATPG');
     await page.waitForTimeout(500);
     const text = await bodyText();
     assert(text.includes('Search results for "ATPG"'), 'search results heading missing');
     assert(text.includes('DFT'), 'DFT domain not shown in search results');
-    await page.getByRole('button', { name: /ATPG/ }).first().click();
-    await page.getByText('What you will learn').waitFor({ timeout: 10000 });
-    assert((await bodyText()).includes('ATPG'), 'ATPG content not shown');
+    await page.getByTestId('topic-card-dft-atpg').click();
+    await page.getByTestId('lesson-drawer').waitFor({ timeout: 10000 });
+    assert((await bodyText()).includes('Fault models'), 'ATPG content not shown');
+    await page.getByRole('button', { name: 'Close lesson' }).click();
+  });
+
+  await step('Learning Hub', 'Search matches lesson body/key concepts, not only topic names', async () => {
+    await page.getByLabel('Search learning topics').fill('covergroup');
+    await page.waitForTimeout(500);
+    const text = await bodyText();
+    assert(text.includes('Coverage'), 'body/key-concept search did not find Coverage');
+    await page.getByTestId('topic-card-design-verification-coverage').click();
+    await page.getByTestId('lesson-drawer').waitFor({ timeout: 10000 });
+    assert((await bodyText()).includes('covergroup'), 'coverage lesson body missing');
+    await page.getByRole('button', { name: 'Close lesson' }).click();
+  });
+
+  await step('Learning Hub', 'Difficulty filter narrows the topic list', async () => {
+    await page.getByRole('button', { name: 'Clear search' }).click();
+    await page.waitForTimeout(300);
+    await page.getByRole('button', { name: 'Beginner', exact: true }).click();
+    await page.waitForTimeout(400);
+    const text = await bodyText();
+    assert(text.includes('OOP Concepts'), 'beginner topic missing after filter');
+    assert(!text.includes('Assertions (SVA)'), 'intermediate topic still visible under Beginner filter');
+    await page.getByRole('button', { name: 'All levels', exact: true }).click();
+  });
+
+  await step('Learning Hub', 'Signed-in progress: mark complete persists through reload and can be undone', async () => {
+    await goto('/learning-hub?domain=sta');
+    await page.waitForTimeout(800);
+    await page.getByTestId('topic-card-sta-eco-basics').click();
+    await page.getByTestId('lesson-drawer').waitFor({ timeout: 10000 });
+    await page.getByRole('button', { name: 'Mark as complete' }).click();
+    await page.getByRole('button', { name: 'Completed', exact: true }).waitFor({ timeout: 10000 });
+    await page.getByRole('button', { name: 'Close lesson' }).click();
+    await page.waitForTimeout(400);
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(1000);
+    await page.getByTestId('topic-card-sta-eco-basics').click();
+    await page.getByTestId('lesson-drawer').waitFor({ timeout: 10000 });
+    assert((await page.getByRole('button', { name: 'Completed', exact: true }).count()) === 1, 'progress did not persist after reload');
+
+    await page.getByRole('button', { name: 'Completed', exact: true }).click();
+    await page.getByRole('button', { name: 'Mark as complete' }).waitFor({ timeout: 10000 });
+    await page.getByRole('button', { name: 'Close lesson' }).click();
   });
 
   await step('Learning Hub', 'Search with no matches shows empty message', async () => {
-    await page.getByPlaceholder(/Search topics, concepts/i).fill('zzzznotopic');
+    await page.getByLabel('Search learning topics').fill('zzzznotopic');
     await page.waitForTimeout(500);
     assert((await bodyText()).includes('No topics match'), 'empty search message missing');
   });

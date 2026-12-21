@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Lesson markdown code blocks: keep the highlight.js token colours but let the
+   surrounding code block control background and padding. */
+.hljs {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
 @layer base {
   :root {
     --navy-900: #020617;

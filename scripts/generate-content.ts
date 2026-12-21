@@ -1,7 +1,9 @@
 /**
- * SiliconVerse AI — AI Content Generator
- * Generates original VLSI educational content using Groq (free LLM)
- * Stores structured content in Supabase via Prisma
+ * SiliconVerse AI - AI Content Generator
+ * Generates original VLSI educational content using Groq and stores it as
+ * LearningContent rows with review_status "pending".
+ *
+ * Prerequisite: run `npm run seed` first so domains/topics exist.
  * Run: npx tsx scripts/generate-content.ts
  */
 
@@ -11,90 +13,105 @@ import { completeChat } from '../src/lib/llm';
 const db = new PrismaClient();
 
 const CONTENT_TOPICS = [
-  { domain: 'design-verification', topic: 'UVM Sequencer', level: 'beginner' },
-  { domain: 'design-verification', topic: 'UVM Driver', level: 'beginner' },
-  { domain: 'design-verification', topic: 'Assertions (SVA)', level: 'intermediate' },
-  { domain: 'rtl-design', topic: 'FSM Design', level: 'beginner' },
-  { domain: 'rtl-design', topic: 'Clock Domain Crossing', level: 'intermediate' },
-  { domain: 'physical-design', topic: 'Floorplanning', level: 'beginner' },
-  { domain: 'sta', topic: 'Setup & Hold Timing', level: 'intermediate' },
-  { domain: 'dft', topic: 'Scan Design', level: 'beginner' },
-  { domain: 'analog-layout', topic: 'Matching Techniques', level: 'beginner' },
-  { domain: 'fpga', topic: 'FPGA Architecture', level: 'beginner' },
+  { domain: 'design-verification', topicSlug: 'uvm-sequencer', level: 'intermediate' },
+  { domain: 'design-verification', topicSlug: 'uvm-driver', level: 'intermediate' },
+  { domain: 'design-verification', topicSlug: 'assertions-sva', level: 'intermediate' },
+  { domain: 'rtl-design', topicSlug: 'fsm-design', level: 'beginner' },
+  { domain: 'rtl-design', topicSlug: 'clock-domain-crossing', level: 'intermediate' },
+  { domain: 'physical-design', topicSlug: 'floorplanning', level: 'beginner' },
+  { domain: 'sta', topicSlug: 'setup-hold-timing', level: 'intermediate' },
+  { domain: 'dft', topicSlug: 'scan-chains', level: 'beginner' },
+  { domain: 'analog-layout', topicSlug: 'matching-techniques', level: 'beginner' },
+  { domain: 'fpga', topicSlug: 'fpga-architecture', level: 'beginner' },
 ];
 
-async function generateContent() {
-  console.log('🤖 Generating AI content for SiliconVerse AI...');
+function parseJsonLoose(text: string): any | null {
+  const trimmed = text.trim();
+  const candidates = [trimmed];
+  const fence = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fence) candidates.push(fence[1].trim());
+  const first = trimmed.indexOf('{');
+  const last = trimmed.lastIndexOf('}');
+  if (first !== -1 && last > first) candidates.push(trimmed.slice(first, last + 1));
+  for (const candidate of candidates) {
+    try {
+      return JSON.parse(candidate);
+    } catch {
+      // try next candidate
+    }
+  }
+  return null;
+}
 
-  for (const { domain, topic, level } of CONTENT_TOPICS) {
+async function generateContent() {
+  console.log('Generating AI content for SiliconVerse AI...');
+
+  for (const { domain, topicSlug, level } of CONTENT_TOPICS) {
     try {
       const domainRec = await db.domain.findUnique({ where: { slug: domain } });
       if (!domainRec) {
-        console.log(`⚠️  Domain "${domain}" not found, skipping`);
+        console.log(`  Domain "${domain}" not found, skipping (run npm run seed first)`);
         continue;
       }
 
       const topicRec = await db.topic.findFirst({
-        where: { domainId: domainRec.id, name: { contains: topic.split(' ')[0] } },
+        where: { domain_id: domainRec.id, slug: topicSlug },
       });
       if (!topicRec) {
-        console.log(`⚠️  Topic "${topic}" not found in domain "${domain}", skipping`);
+        console.log(`  Topic "${topicSlug}" not found in domain "${domain}", skipping`);
         continue;
       }
 
-      // Check if content already exists
-      const existing = await db.learningContent.findFirst({
-        where: { topicId: topicRec.id, title: { contains: topic } },
-      });
+      const slug = `ai-${domain}-${topicSlug}`;
+      const existing = await db.learningContent.findUnique({ where: { slug } });
       if (existing) {
-        console.log(`⏭️  Content already exists for "${topic}"`);
+        console.log(`  Content already exists for "${topicRec.name}"`);
         continue;
       }
 
-      const systemPrompt = `You are an expert VLSI educator. Generate original educational content about "${topic}" in the ${domain} domain. Level: ${level}. Write in markdown format with code examples where appropriate. Do NOT copy verbatim from any source. Return JSON with keys: title, body, key_concepts (array of strings).`;
+      const systemPrompt = `You are an expert VLSI educator. Generate original educational content about "${topicRec.name}" in the ${domainRec.name} domain. Level: ${level}. Write in markdown format with code examples where appropriate. Do NOT copy verbatim from any source. Return JSON with keys: title, body, key_concepts (array of strings).`;
 
       const response = await completeChat(
         systemPrompt,
-        `Write a comprehensive but accessible article about ${topic} for a ${level} level VLSI engineer. Include code examples, diagrams described in text, and key takeaways.`
+        `Write a comprehensive but accessible article about ${topicRec.name} for a ${level} level VLSI engineer. Include code examples, diagrams described in text, and key takeaways.`
       );
 
-      let parsed: any;
-      try {
-        parsed = JSON.parse(response);
-      } catch {
-        parsed = {
-          title: topic,
-          body: response,
-          key_concepts: [topic],
-        };
-      }
+      const parsed = parseJsonLoose(response);
+      const article = parsed || {
+        title: topicRec.name,
+        body: response,
+        key_concepts: [topicRec.name],
+      };
 
       await db.learningContent.create({
         data: {
-          topicId: topicRec.id,
-          title: parsed.title || topic,
-          slug: `ai-${domain}-${topic.toLowerCase().replace(/\s+/g, '-')}`,
-          contentType: 'article',
-          body: parsed.body || 'Content generation failed',
-          explanationLevel: level,
-          keyConcepts: Array.isArray(parsed.key_concepts) ? parsed.key_concepts : [topic],
-          aiGenerated: true,
-          sourceReferences: [],
+          topic_id: topicRec.id,
+          title: article.title || topicRec.name,
+          slug,
+          content_type: 'article',
+          body: article.body || 'Content generation failed',
+          explanation_level: level,
+          key_concepts: Array.isArray(article.key_concepts) && article.key_concepts.length
+            ? article.key_concepts.map(String)
+            : [topicRec.name],
+          ai_generated: true,
+          source_references: [],
+          review_status: 'pending',
         },
       });
 
-      console.log(`✅ Generated: ${topic} (${domain})`);
+      console.log(`  Generated: ${topicRec.name} (${domain})`);
     } catch (err: any) {
-      console.error(`❌ Failed for ${topic}:`, err.message);
+      console.error(`  Failed for ${topicSlug}:`, err.message);
     }
   }
 
-  console.log('🎉 AI content generation complete!');
+  console.log('AI content generation complete!');
 }
 
 generateContent()
   .catch((e) => {
-    console.error('❌ Generator error:', e);
+    console.error('Generator error:', e);
     process.exit(1);
   })
   .finally(async () => {

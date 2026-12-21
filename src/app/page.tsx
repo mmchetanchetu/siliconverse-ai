@@ -6,28 +6,18 @@ import { Navigation, Topbar } from '@/components/Navigation';
 import { GlassCard } from '@/components/GlassCard';
 import { SkillRadar } from '@/components/SkillRadar';
 import { Rocket, Donut } from 'lucide-react';
+import { DOMAIN_METAS } from '@/lib/learning-content/domains';
 
 export default function LandingPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState('learning');
 
-  const domains = [
-    { name: 'Design Verification', icon: '🔍', description: 'UVM, Assertions, Coverage, Formal' },
-    { name: 'RTL Design', icon: '⚡', description: 'SystemVerilog, FSM, CDC' },
-    { name: 'Physical Design', icon: '📐', description: 'Floorplanning, CTS, Routing, STA' },
-    { name: 'Analog Layout', icon: '🔌', description: 'Matching, Common Centroid, Guard Rings' },
-    { id: 'sta', name: 'STA', color: '#0ea5e9', icon: '⏱️', description: 'Timing Setup/Hold, Clock Uncertainty' },
-    { id: 'dft', name: 'DFT', color: '#4ade80', icon: '🧪', description: 'Scan, ATPG, BIST, Boundary Scan' },
-    { id: 'fpga', name: 'FPGA', color: '#38bdf8', icon: '🔧', description: 'Architecture, Synthesis, Implementation' },
-    { id: 'embedded', name: 'Embedded Systems', color: '#4ade80', icon: '💻', description: 'ARM, RTOS, Bare Metal' },
-    { id: 'architecture', name: 'Computer Architecture', color: '#0ea5e9', icon: '🏗️', description: 'Pipelining, Cache Coherency' },
-    { id: 'soc', name: 'SoC Design', color: '#38bdf8', icon: '🔗', description: 'Interconnect, Power Management' },
-    { id: 'lowpower', name: 'Low Power Verification', color: '#4ade80', icon: '🔋', description: 'UPF, CPF, Power Aware Verification' },
-    { id: 'emulation', name: 'Emulation & Prototyping', color: '#0ea5e9', icon: '🖥️', description: 'Emulators, FPGA Prototyping' },
-    { id: 'linux', name: 'Linux & Scripting', color: '#4ade80', icon: '🐧', description: 'Bash, Tcl, Perl, Build Systems' },
-    { id: 'python', name: 'Python Automation', color: '#38bdf8', icon: '🐍', description: 'Regression, Data Analysis' },
-    { id: 'ai-semiconductor', name: 'AI for Semiconductor', color: '#4ade80', icon: '🤖', description: 'ML for EDA, LLM for Chip Design' },
-  ];
+  const domains = DOMAIN_METAS.map((d) => ({
+    id: d.slug,
+    name: d.name,
+    icon: d.icon,
+    description: d.description,
+  }));
 
   const skillData = [
     { domain: 'Design Verification', score: 85 },
@@ -86,11 +76,11 @@ export default function LandingPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-8">
           {domains.map((d) => (
             <div
-              key={d.name}
+              key={d.id}
               role="button"
               tabIndex={0}
-              onClick={() => router.push('/learning-hub')}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') router.push('/learning-hub'); }}
+              onClick={() => router.push(`/learning-hub?domain=${d.id}`)}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') router.push(`/learning-hub?domain=${d.id}`); }}
               className="p-4 rounded-lg border border-white/10 hover:border-blue-500/50 hover:bg-white/5 cursor-pointer transition-all group"
             >
               <div className="flex items-center gap-3 mb-2">
