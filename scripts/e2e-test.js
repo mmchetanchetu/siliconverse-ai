@@ -266,6 +266,37 @@ async function main() {
     });
   }
 
+  await step('Design Verification page', 'All tabs render content without errors (Company Prep, Roadmap, Interview Prep, Projects)', async () => {
+    currentPageLabel = '/design-verification';
+    await goto('/design-verification');
+    await page.waitForTimeout(900);
+    const errorsBefore = pageErrors.length;
+
+    await page.getByRole('button', { name: 'Company Prep', exact: true }).click();
+    await page.waitForTimeout(500);
+    let text = await bodyText();
+    assert(text.includes('NVIDIA') && text.includes('SystemVerilog/UVM Expert'), 'Company Prep tab content missing');
+
+    await page.getByRole('button', { name: 'Roadmap', exact: true }).click();
+    await page.waitForTimeout(400);
+    text = await bodyText();
+    assert(text.includes('Beginner DV Engineer Roadmap'), 'Roadmap tab content missing');
+
+    await page.getByRole('button', { name: 'Interview Prep', exact: true }).click();
+    await page.waitForTimeout(500);
+    text = await bodyText();
+    assert(text.includes('Beginner Level'), 'Interview Prep tab content missing');
+    assert(text.includes('What is UVM and why do we need it?'), 'Interview Prep questions missing');
+    assert(!text.includes('Something went wrong'), 'Interview Prep tab crashed into the error boundary');
+
+    await page.getByRole('button', { name: 'Projects', exact: true }).click();
+    await page.waitForTimeout(400);
+    text = await bodyText();
+    assert(text.includes('UART Transmitter'), 'Projects tab content missing');
+    assert(!text.includes('Something went wrong'), 'Projects tab crashed into the error boundary');
+    assert(pageErrors.length === errorsBefore, `uncaught page error during DV tabs: ${pageErrors.slice(errorsBefore).join(' | ')}`);
+  });
+
   await step('Sidebar tab', 'Profile (/profile) shows real user data and badges', async () => {
     currentPageLabel = '/profile';
     await clickSidebar('/profile');
@@ -546,10 +577,10 @@ async function main() {
     await goto('/question-bank');
     await page.waitForTimeout(900);
     const before = await bodyText();
-    await page.getByText(/What is the difference between logic and reg in SystemVerilog\?/).first().click();
+    await page.getByText(/In SystemVerilog, what is the difference between logic and reg\?/).first().click();
     await page.getByRole('button', { name: 'Close question' }).waitFor({ timeout: 8000 });
     const after = await bodyText();
-    assert(after !== before && /Explanation|logic is 4-state/i.test(after), 'no detail opened');
+    assert(after !== before && /Explanation|synonymous 4-state/i.test(after), 'no detail opened');
     assert(after.includes('Explanation'), 'Explanation missing in modal');
     await page.getByRole('button', { name: 'Close question' }).click();
     await page.waitForTimeout(400);
@@ -596,7 +627,7 @@ async function main() {
   });
 
   await step('Question Bank', '"Practice in Mock Interview" navigates to /interviews', async () => {
-    await page.getByText(/What is the difference between logic and reg in SystemVerilog\?/).first().click();
+    await page.getByText(/In SystemVerilog, what is the difference between logic and reg\?/).first().click();
     await page.getByRole('button', { name: /Practice in Mock Interview/i }).click();
     await waitPath('/interviews', 12000);
     await assertHealthyPage('Interview Preparation');

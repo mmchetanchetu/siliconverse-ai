@@ -286,24 +286,30 @@ module fifo_formal #(parameter int DEPTH = 4, DATA_W = 8) (input logic clk);
   a_no_op: assert property (@(posedge clk) disable iff (!rst_n)
     !push && !pop |=> count == $past(count));
 
-  // Reference model: small queue mirrored in the harness to prove ordering.
-  // (A queue inside a property is not supported; an always_ff reference model is.)
-  logic [DATA_W-1:0] ref_q [$];
+  // Reference model: fixed-size shift array (synthesizable subset) mirroring the FIFO.
+  // Avoid dynamic queues in formal harnesses: most formal tools do not support them.
+  logic [DATA_W-1:0] ref_mem [0:DEPTH-1];
+  wire do_push = push && !full;
+  wire do_pop  = pop  && !empty;
+
   always_ff @(posedge clk or negedge rst_n) begin
-    if (!rst_n) ref_q.delete();
-    else begin
-      if (push && !full && !(pop && !empty)) ref_q.push_back(din);
-      else if (pop && !empty && !(push && !full)) void'(ref_q.pop_front());
-      else if (push && !full && pop && !empty) begin
-        void'(ref_q.pop_front());
-        ref_q.push_back(din);
+    if (!rst_n) begin
+      for (int i = 0; i < DEPTH; i++) ref_mem[i] <= '0;
+    end else begin
+      if (do_pop) begin
+        for (int i = 0; i < DEPTH-1; i++) ref_mem[i] <= ref_mem[i+1];
+        ref_mem[DEPTH-1] <= '0;
+      end
+      if (do_push) begin
+        if (do_pop) ref_mem[count-1] <= din;   // tail index after the shift
+        else        ref_mem[count]   <= din;
       end
     end
   end
 
-  // Data output equals the head of the reference queue whenever not empty
+  // Data output equals the head of the reference model whenever not empty
   a_data_integrity: assert property (@(posedge clk) disable iff (!rst_n)
-    !empty |-> dout == ref_q[0]);
+    !empty |-> dout == ref_mem[0]);
 
   // Covers
   c_full:  cover property (@(posedge clk) disable iff (!rst_n) full);
@@ -314,7 +320,7 @@ endmodule
 
 Notes:
 
-- The harness reference model (using a SystemVerilog queue) is a common formal technique for data integrity — the queue is driven only by the same inputs as the DUT and compared with the DUT's output. For large depths or data widths, add constraints or use symbolic data so state stays manageable.
+- The harness reference model (here a fixed-size shift array in the synthesizable subset) is a common formal technique for data integrity — it is driven only by the same inputs as the DUT and compared with the DUT's output. Avoid dynamic queues in formal harnesses: most formal engines do not support them. For large depths or data widths, add constraints or use symbolic data so state stays manageable.
 - The environment assumes legal push/pop; if the spec requires the DUT to ignore illegal push-when-full, remove those assumptions and add assertions that the DUT ignores them safely.
 - The cover \`c_wrap\` confirms the FIFO can fill, drain and fill again under the assumptions — a useful non-vacuity check.
 

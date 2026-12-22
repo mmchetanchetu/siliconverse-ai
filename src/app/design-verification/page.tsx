@@ -61,7 +61,6 @@ export default function DesignVerificationPage() {
                 </button>
               ))}
             </div>
-          </div>
 
           {/* Overview Tab */}
           {activeTab === 'overview' && (
@@ -209,7 +208,7 @@ export default function DesignVerificationPage() {
                       </div>
                     </div>
                     <ul className="space-y-2 text-sm text-gray-300">
-                      {questions.questions.map((q, i) => (
+                      {questions.map((q, i) => (
                         <li key={i} className="flex items-start gap-2">
                           <span className="text-xs font-bold text-blue-400 mt-0.5">Q{i + 1}</span>
                           <span className="text-sm">{q}</span>
@@ -252,7 +251,7 @@ export default function DesignVerificationPage() {
                     <span className="text-xs font-bold text-gray-500 uppercase">Prerequisites:</span>
                     <div className="flex gap-1">
                       {project.prerequisites.map((p) => (
-                        <span key={p} className="text-xs text-gray-300" key={p}>{p}</span>
+                        <span key={p} className="text-xs text-gray-300">{p}</span>
                       ))}
                     </div>
                   </div>
@@ -262,5 +261,6 @@ export default function DesignVerificationPage() {
           )}
         </div>
       </div>
+    </div>
   );
 }
