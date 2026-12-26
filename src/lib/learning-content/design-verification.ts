@@ -9,6 +9,14 @@ import { dvUvmRalTopics } from './dv/uvm-ral';
 import { dvFormalTopics } from './dv/formal';
 import { dvEmulationTopics } from './dv/emulation';
 import { dvPlanningTopics } from './dv/verification-planning';
+import { dvRandomizationAdvancedTopics } from './dv/randomization-advanced';
+import { dvTlMAnalysisCommunicationTopics } from './dv/tlm-analysis-communication';
+import { dvUvmReportingCallbacksTopics } from './dv/uvm-reporting-callbacks';
+import { dvSequenceArbitrationLibrariesTopics } from './dv/sequence-arbitration-libraries';
+import { dvProcessesSchedulingTopics } from './dv/systemverilog-processes-scheduling';
+import { dvApbAhvVerificationTopics } from './dv/amba-apb-ahb-verification';
+import { dvAxiVerificationTopics } from './dv/amba-axi-verification';
+import { dvRiscvCoreVerificationTopics } from './dv/riscv-core-verification';
 
 function pick(topics: LearningTopic[], slugs: string[]): LearningTopic[] {
   return slugs.map((slug) => {
@@ -19,15 +27,20 @@ function pick(topics: LearningTopic[], slugs: string[]): LearningTopic[] {
 }
 
 /**
- * Design Verification curriculum (18 lessons), ordered from beginner to advanced.
+ * Design Verification curriculum, ordered from beginner to advanced.
  * Lesson bodies live in ./dv/* and are composed here so the catalog order stays explicit.
  */
 export const designVerificationTopics: LearningTopic[] = [
   // ---- Beginner ----
   ...pick(dvFoundationsTopics, ['systemverilog-basics', 'oop-concepts']),
   ...pick(dvConnectivityTopics, ['interfaces-clocking-blocks']),
+  ...pick(dvProcessesSchedulingTopics, ['systemverilog-processes-scheduling']),
 
   // ---- Intermediate ----
+  ...pick(dvRandomizationAdvancedTopics, ['randomization-advanced']),
+  ...pick(dvSequenceArbitrationLibrariesTopics, ['sequence-arbitration-libraries']),
+  ...pick(dvTlMAnalysisCommunicationTopics, ['tlm-analysis-communication']),
+  ...pick(dvUvmReportingCallbacksTopics, ['uvm-reporting-callbacks']),
   ...pick(dvFoundationsTopics, ['constraints']),
   ...pick(dvConnectivityTopics, ['assertions-sva', 'coverage']),
   ...dvUvmComponentsTopics, // uvm-phases, uvm-sequencer, uvm-driver
@@ -40,4 +53,7 @@ export const designVerificationTopics: LearningTopic[] = [
   ...pick(dvUvmRalTopics, ['register-models-ral']),
   ...pick(dvFormalTopics, ['formal-verification']),
   ...pick(dvEmulationTopics, ['emulation']),
+  ...pick(dvApbAhvVerificationTopics, ['amba-apb-ahb-verification']),
+  ...pick(dvAxiVerificationTopics, ['amba-axi-verification']),
+  ...pick(dvRiscvCoreVerificationTopics, ['riscv-core-verification']),
 ];

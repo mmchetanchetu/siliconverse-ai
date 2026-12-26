@@ -49,7 +49,7 @@ export function LessonDrawer({
   onClose,
   onToggleComplete,
   onNavigate,
-}: LessonDrawerProps) {
+}: LessonDrawerProps & { academic?: TopicAcademicMeta }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
@@ -96,6 +96,31 @@ export function LessonDrawer({
     };
   }, [topicId]);
 
+  // Render prerequisite chips (shown under topic name; disabled until completed if we add prereq-aware progress later).
+  const prerequisiteChips = topic.academic?.prerequisites?.map(p => (
+    <span
+      key={p}
+      className="rounded-full border px-2 py-0.5 text-[10px] font-medium text-gray-400 mr-1"
+    >
+      {p}
+    </span>
+  )) ?? [];
+
+  // Review status badge (shown next to difficulty).
+  const reviewStatusBadge = topic.academic?.reviewStatus ? (
+    <span
+      className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
+        topic.academic.reviewStatus === 'reviewed'
+          ? 'text-green-400 border-green-500/30 bg-green-500/10'
+          : topic.academic.reviewStatus === 'in-review'
+            ? 'text-yellow-400 border-yellow-500/30 bg-yellow-500/10'
+            : 'text-red-400 border-red-500/30 bg-red-500/10'
+      }`}
+    >
+      {topic.academic.reviewStatus}
+    </span>
+  ) : null;
+
   return (
     <div className="fixed inset-0 z-[60] flex justify-end">
       <div
@@ -124,6 +149,7 @@ export function LessonDrawer({
               <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium capitalize ${DIFFICULTY_BADGE[topic.difficulty]}`}>
                 {topic.difficulty}
               </span>
+              {reviewStatusBadge}
               <span aria-hidden="true">•</span>
               <span className="inline-flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -143,6 +169,12 @@ export function LessonDrawer({
               {topic.name}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-gray-400">{topic.summary}</p>
+            {/* Prerequisite chips shown under topic name */}
+            {prerequisiteChips.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1">
+                {prerequisiteChips}
+              </div>
+            )}
           </div>
           <button
             ref={closeRef}
@@ -174,7 +206,7 @@ export function LessonDrawer({
           </section>
 
           <div className="border-t border-white/10 pt-2">
-            <LessonMarkdown markdown={topic.body} />
+            <LessonMarkdown markdown={topic.body} academic={topic.academic} />
           </div>
 
           {/* Practice links */}
