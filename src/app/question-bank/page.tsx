@@ -11,7 +11,7 @@ interface Question {
   domain: string;
   topic: string;
   difficulty: 'beginner' | 'intermediate' | 'advanced';
-  question_type: 'mcq' | 'descriptive' | 'coding' | 'debugging' | 'scenario';
+  question_type: 'mcq' | 'true-false' | 'descriptive' | 'coding' | 'debugging' | 'scenario';
   question_text: string;
   options?: string[];
   correct_answer?: string;
@@ -36,7 +36,8 @@ const QUESTIONS: Question[] = [
       'logic can only be used inside classes',
     ],
     correct_answer: 'They are synonymous 4-state variable types (reg is a legacy Verilog keyword)',
-    explanation: 'In SystemVerilog, logic is the canonical 4-state variable data type and reg is retained as a synonym for logic for Verilog compatibility. Both can hold 0, 1, X and Z. The 2-state counterpart is bit (and integer types such as int and byte are also 2-state).',
+    explanation:
+      'In SystemVerilog, logic is the canonical 4-state variable data type and reg is retained as a synonym for logic for Verilog compatibility. Both can hold 0, 1, X and Z. The 2-state counterpart is bit (and integer types such as int and byte are also 2-state).',
     ai_generated: false,
   },
   {
@@ -46,8 +47,10 @@ const QUESTIONS: Question[] = [
     difficulty: 'intermediate',
     question_type: 'descriptive',
     question_text: 'Explain the difference between UVM build_phase and run_phase.',
-    correct_answer: 'build_phase is for constructing components and setting configuration, while run_phase is the main time-consuming phase where stimulus is generated and driven.',
-    explanation: 'build_phase is top-down (parent to child), run_phase is parallel across all components.',
+    correct_answer:
+      'build_phase is for constructing components and setting configuration, while run_phase is the main time-consuming phase where stimulus is generated and driven.',
+    explanation:
+      'build_phase is a function phase that runs top-down (parent before child) at time 0, so every component exists and is configured before simulation starts. run_phase is a task phase in which all components run in parallel; it consumes simulation time and is where drivers, monitors and sequences do their work.',
     ai_generated: false,
   },
   {
@@ -64,7 +67,8 @@ const QUESTIONS: Question[] = [
       'Runs the constraint solver before the block declaration',
     ],
     correct_answer: 'Solves variables in the order specified, useful for interdependent variables',
-    explanation: '`solve ... before` forces the solver to resolve the variables on the left-hand side after the variables on the right-hand side have been resolved. This is essential when variables are interdependent and the default order would lead to unconstrained or invalid values.',
+    explanation:
+      '`solve ... before` tells the solver to choose values for the left-hand variables before the right-hand ones, which changes the distribution of solutions when variables are interdependent. It does not change which solutions are legal.',
     ai_generated: false,
   },
   {
@@ -73,10 +77,11 @@ const QUESTIONS: Question[] = [
     topic: 'Assertions (SVA)',
     difficulty: 'beginner',
     question_type: 'mcq',
-    question_text: 'Which SVA operator checks that a property holds consecutively for N clock cycles?',
-    options: ['##[N:$]', '##[1:N]', '#1', '&&'],
-    correct_answer: '##[N:$]',
-    explanation: 'The sequence ##[N:$] means the property holds for at least N and at most $ (infinite) consecutive clock cycles. It is the go-to operator for checking sustained behavior.',
+    question_text: 'In SVA, which sequence repetition operator means a sequence matches for exactly N consecutive clock ticks?',
+    options: ['[->N]', '[*N]', '##N', '[=N]'],
+    correct_answer: '[*N]',
+    explanation:
+      '`[*N]` is consecutive repetition: the sequence must match N times in a row without gaps. `##N` inserts a delay of N cycles, while `[->N]` and `[=N]` are goto and non-consecutive repetition operators.',
     ai_generated: false,
   },
   {
@@ -85,9 +90,11 @@ const QUESTIONS: Question[] = [
     topic: 'Coverage',
     difficulty: 'intermediate',
     question_type: 'true-false',
-    question_text: 'Covergroup bins are automatically weighted by the simulator to prioritize under-covered values.',
-    correct_answer: 'False',
-    explanation: 'Bins are not weighted by default. To prioritize under-covered values, you must use the `weight` option inside the bin definition or use `bins` with `options { binsextrapolation := 1; }`.',
+    question_text:
+      'By default, a coverpoint bin counts as covered once it has been hit at least once (option.at_least defaults to 1).',
+    correct_answer: 'True',
+    explanation:
+      'Coverpoint coverage is the ratio of bins that reached the hit threshold to the total number of bins. option.at_least sets that threshold and defaults to 1, so one hit is enough for a bin to count as covered.',
     ai_generated: false,
   },
   {
@@ -96,9 +103,10 @@ const QUESTIONS: Question[] = [
     topic: 'UVM RAL',
     difficulty: 'advanced',
     question_type: 'coding',
-    question_text: 'Write a UVM RAL adapter that converts a `uvm_reg::write` to an APB `PADDR` transfer.',
+    question_text: 'Write a UVM RAL adapter that converts a `uvm_reg::write` to an APB transfer.',
     correct_answer: 'See explanation.',
-    explanation: 'The adapter implements `reg2bus` method: assign PADDR = reg.get_address(), PWDATA = reg.get(), PWRITE = 1, and wait for PREADY. Then in `bus2reg`, read PRDATA back into the register mirror via `reg.write()` or direct poke. Use `uvm_reg_predictor` attached to the monitor\'s analysis port for consistency check.',
+    explanation:
+      'Extend uvm_reg_adapter and implement two methods. reg2bus(const ref uvm_reg_bus_op rw) creates an APB sequence item, sets PWRITE = (rw.kind == UVM_WRITE), PADDR = rw.addr and PWDATA = rw.data, and returns it. bus2reg(uvm_sequence_item bus_item, ref uvm_reg_bus_op rw) casts the item back to APB, fills rw.kind, rw.addr and rw.data (PRDATA for reads), and sets rw.status to UVM_NOT_OK when PSLVERR is asserted, otherwise UVM_IS_OK. Attach the adapter to the register map with map.set_sequencer(sequencer, adapter).',
     ai_generated: false,
   },
   {
@@ -107,15 +115,17 @@ const QUESTIONS: Question[] = [
     topic: 'Sequences',
     difficulty: 'intermediate',
     question_type: 'mcq',
-    question_text: 'What is the difference between `start_item` and `finish_item` in UVM sequences?',
+    question_text: 'What is the difference between start_item and finish_item in UVM sequences?',
     options: [
-      'start_item begins the sequence body; finish_item ends it and sends the item to the driver',
-      'start_item is for sequences; finish_item is for sequences items only',
-      'start_item acquires the sequencer; finish_item releases it and records the response',
-      'There is no difference; they are aliases',
+      'start_item waits for the sequencer to grant access; finish_item sends the item to the driver and waits for item_done',
+      'start_item sends the item to the driver; finish_item waits for the response',
+      'start_item creates the item; finish_item randomizes it',
+      'There is no difference; they are aliases used only with uvm_do macros',
     ],
-    correct_answer: 'start_item acquires the sequencer; finish_item releases it and records the response',
-    explanation: '`start_item` is called by the sequence at the beginning of each iteration to acquire a sequence item from the sequencer. `finish_item` is called at the end to send the response (including any collected coverage) back to the sequencer and driver. Together they form the standard UVM sequence-item lifecycle.',
+    correct_answer:
+      'start_item waits for the sequencer to grant access; finish_item sends the item to the driver and waits for item_done',
+    explanation:
+      'A sequence typically creates an item, calls start_item(item) to request sequencer access (the item may be randomized before or after start_item), then calls finish_item(item), which sends the item to the driver and blocks until the driver calls item_done().',
     ai_generated: false,
   },
   {
@@ -123,16 +133,18 @@ const QUESTIONS: Question[] = [
     domain: 'Design Verification',
     topic: 'Formal Verification',
     difficulty: 'advanced',
-    question_type: 'descriptive',
-    question_text: 'What is the key difference between BMC and k-induction as formal verification methods?',
+    question_type: 'mcq',
+    question_text: 'What is the key difference between bounded model checking (BMC) and k-induction?',
     options: [
-      'BMC checks a fixed depth; k-induction proves the property for all time if the base case and inductive step succeed',
-      'BMC is for sequential designs; k-induction is for combinational only',
-      'BMC uses assertions; k-induction uses cover properties',
-      'BMC is faster but less thorough; k-induction is always slower',
+      'BMC checks for counterexamples up to a fixed depth; k-induction can prove a property for all time if the base case and inductive step both succeed',
+      'BMC is for sequential designs; k-induction is for combinational designs only',
+      'BMC uses assertions; k-induction uses only cover properties',
+      'BMC is faster and always proves the property for all time; k-induction only finds bounded counterexamples',
     ],
-    correct_answer: 'BMC checks a fixed depth; k-induction proves the property for all time if the base case and inductive step succeed',
-    explanation: 'Bounded Model Checking (BMC) unrolls the design for N cycles and checks for a counterexample up to that depth. k-induction adds a base case (true for k cycles) and an inductive step (if true for N..N+k, then true for all N). If both hold, the property is proven for all time.',
+    correct_answer:
+      'BMC checks for counterexamples up to a fixed depth; k-induction can prove a property for all time if the base case and inductive step both succeed',
+    explanation:
+      'Bounded model checking unrolls the design for a fixed number of cycles and reports a counterexample if one exists up to that depth, but it does not prove the property beyond it. k-induction tries to prove the property: the base case verifies it from reset for the first k cycles, and the inductive step assumes it holds for k consecutive states and shows it holds in the next state. When both succeed the proof holds for all time.',
     ai_generated: false,
   },
   {
@@ -143,13 +155,15 @@ const QUESTIONS: Question[] = [
     question_type: 'mcq',
     question_text: 'In a clocking block, what does `default input #1step` do?',
     options: [
-      'Declares the default input delay as 1 clock step',
-      'Latches the input value for 1 cycle',
-      'Defaults all signals to have 1 step input skew',
-      'Disables the clocking block',
+      'Makes every input sample in the Preponed region of the clocking event unless a signal overrides it',
+      'Delays every input by one clock cycle',
+      'Defaults every signal to an output skew of one time unit',
+      'Disables input sampling so only outputs are driven',
     ],
-    correct_answer: 'Defaults all signals to have 1 step input skew',
-    explanation: '`default input #1step` sets the default input delay to 1 clock step for all signals listed in the clocking block that do not have an explicit delay. This simplifies timing checks and ensures consistent input sampling.',
+    correct_answer:
+      'Makes every input sample in the Preponed region of the clocking event unless a signal overrides it',
+    explanation:
+      'With `default input #1step`, clocking-block inputs are sampled immediately before the clocking event (in the Preponed region), giving the pre-edge value. Signals can still specify their own input or output skew.',
     ai_generated: false,
   },
   {
@@ -158,9 +172,10 @@ const QUESTIONS: Question[] = [
     topic: 'UVM Reporting',
     difficulty: 'intermediate',
     question_type: 'true-false',
-    question_text: '`uvm_report_error` can be configured to halt the simulation if the severity is set to error.',
-    correct_answer: 'True',
-    explanation: 'By default `uvm_report_error` logs the message. However, if you set the UVM reporting field `verbosity` or use `uvm_report_max_freq` / `uvm_report_verbosity` with halting enabled, errors can be configured to abort the simulation.',
+    question_text: 'UVM_ERROR always terminates the simulation immediately, even without any configuration.',
+    correct_answer: 'False',
+    explanation:
+      'The default action for UVM_ERROR is to display the message and count it, so the simulation continues. To stop on errors, configure the report action (for example set_report_severity_action(UVM_ERROR, UVM_DISPLAY | UVM_EXIT)) or set a quit count with uvm_report_server::get_server().set_max_quit_count(n). UVM_FATAL is the severity whose default action exits.',
     ai_generated: false,
   },
   {
@@ -170,8 +185,10 @@ const QUESTIONS: Question[] = [
     difficulty: 'advanced',
     question_type: 'descriptive',
     question_text: 'What is a traceability matrix and why is it critical for signoff?',
-    correct_answer: 'A table mapping each verification feature to its test, coverage item, and pass/fail status; critical for signoff because it provides evidence that all spec requirements have been verified, measured, and signed off by stakeholders.',
-    explanation: 'A traceability matrix links spec requirements → verification features → test cases → coverage items → results. Without it, signoff is a guess; with it, you can show exactly what was verified, what remains open, and why any gaps exist.',
+    correct_answer:
+      'A table mapping each verification feature to its test, coverage item, and pass/fail status; critical for signoff because it provides evidence that all spec requirements have been verified, measured, and signed off by stakeholders.',
+    explanation:
+      'A traceability matrix links spec requirements to verification features, test cases, coverage items and results. Without it, signoff is a guess; with it, you can show exactly what was verified, what remains open, and why any gaps exist.',
     ai_generated: false,
   },
   {
@@ -180,21 +197,77 @@ const QUESTIONS: Question[] = [
     topic: 'Emulation',
     difficulty: 'advanced',
     question_type: 'mcq',
-    question_text: 'What is the primary difference between FPGA-based emulation and simulation acceleration?',
+    question_text: 'Which statement best describes FPGA-based emulation compared with simulation acceleration?',
     options: [
-      'Emulation runs at near-real speed with full ISS support; acceleration uses a host compiler for critical paths only',
-      'Emulation is for pre-silicon software bring-up; acceleration is for pre-silicon DV only',
-      'Emulation uses proprietary transactors; acceleration uses standard UVM',
-      'There is no meaningful difference',
+      'Emulation maps the whole design onto the emulator and runs at high speed with limited visibility; acceleration keeps part of the system in a host simulator and offloads high-activity logic to the FPGA',
+      'Emulation runs in a host simulator; acceleration runs only on an FPGA',
+      'Acceleration is faster than emulation because more of the design runs on hardware',
+      'Emulation is only used for RTL lint; acceleration is used to run UVM tests',
     ],
-    correct_answer: 'Emulation runs at near-real speed with full ISS support; acceleration uses a host compiler for critical paths only',
-    explanation: 'FPGA-based emulation places the full design (including RTL, memory models, and often embedded software/ISS) on the emulation box, running at near-real-time speeds. Simulation acceleration keeps the design on a host workstation and offloads only the critical timing paths to FPGA hardware, leaving the remainder in simulation time.',
+    correct_answer:
+      'Emulation maps the whole design onto the emulator and runs at high speed with limited visibility; acceleration keeps part of the system in a host simulator and offloads high-activity logic to the FPGA',
+    explanation:
+      'Emulation compiles the full design into dedicated emulation hardware, giving MHz-range execution for software bring-up and large regressions, but debug visibility and recompilation speed are more constrained. Simulation acceleration links a host simulator running the testbench with FPGA hardware running the design, so testbench/OS code stays flexible while time-consuming RTL runs faster.',
+    ai_generated: false,
+  },
+  {
+    id: 'q13',
+    domain: 'RTL Design',
+    topic: 'FSM Design',
+    difficulty: 'beginner',
+    question_type: 'coding',
+    question_text: 'Write a SystemVerilog module for a 2-bit counter with synchronous reset.',
+    example_code: `module counter_2bit (
+  input clk,
+  input rst_n,
+  output logic [1:0] count
+);
+  always_ff @(posedge clk) begin
+    if (!rst_n)
+      count <= 2'b00;
+    else
+      count <= count + 2'b01;
+  end
+endmodule`,
+    explanation:
+      'Use non-blocking assignments in always_ff. The active-low rst_n is checked inside the posedge clk block, so the reset is synchronous and takes effect only on the next rising clock edge.',
+    ai_generated: false,
+  },
+  {
+    id: 'q14',
+    domain: 'STA',
+    topic: 'Setup/Hold',
+    difficulty: 'intermediate',
+    question_type: 'descriptive',
+    question_text: 'What is the difference between setup and hold violations?',
+    correct_answer:
+      'Setup violation occurs when data arrives too late at the capture flop before the clock edge. Hold violation occurs when data changes too soon after the clock edge.',
+    explanation:
+      'Setup checks the data path delay against the clock period (data must be stable a setup time before the capture edge); hold checks that data stays stable after the clock edge for at least the hold time. Setup depends on the clock period, hold does not.',
+    ai_generated: false,
+  },
+  {
+    id: 'q15',
+    domain: 'DFT',
+    topic: 'Scan Design',
+    difficulty: 'beginner',
+    question_type: 'mcq',
+    question_text: 'What is the primary purpose of scan chains in DFT?',
+    options: [
+      'To increase circuit speed',
+      'To provide observability and controllability of internal flip-flops',
+      'To reduce power consumption',
+      'To implement clock gating',
+    ],
+    correct_answer: 'To provide observability and controllability of internal flip-flops',
+    explanation:
+      'Scan chains connect internal flip-flops into shift registers in test mode, allowing test patterns to be shifted in and responses to be shifted out. That gives test tools controllability of internal state and observability of internal state, making faults inside sequential logic testable.',
     ai_generated: false,
   },
 ];
 
 const DOMAIN_FILTERS = ['All Domains', 'Design Verification', 'RTL Design', 'STA', 'DFT'];
-const DIFFICULTY_FILTERS = ['All Difficulties', 'Beginner', 'Intermediate'];
+const DIFFICULTY_FILTERS = ['All Difficulties', 'Beginner', 'Intermediate', 'Advanced'];
 
 export default function QuestionBankPage() {
   const router = useRouter();
@@ -214,10 +287,15 @@ export default function QuestionBankPage() {
       const matchesDomain = domainFilter === 'All Domains' || q.domain === domainFilter;
       const matchesDifficulty =
         difficultyFilter === 'All Difficulties' || q.difficulty === difficultyFilter.toLowerCase();
-      const matchesSearch =
-        q.question_text.toLowerCase().includes(query) ||
-        q.topic.toLowerCase().includes(query) ||
-        q.domain.toLowerCase().includes(query);
+      const haystack = [
+        q.question_text,
+        q.topic,
+        q.domain,
+        q.options ? q.options.join(' ') : '',
+      ]
+        .join(' ')
+        .toLowerCase();
+      const matchesSearch = haystack.includes(query);
       return matchesDomain && matchesDifficulty && matchesSearch;
     });
   }, [searchQuery, domainFilter, difficultyFilter]);
@@ -243,69 +321,72 @@ export default function QuestionBankPage() {
               </p>
             </div>
             <div className="relative w-full md:w-80">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+              <label htmlFor="question-search" className="sr-only">
+                Search questions
+              </label>
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4" />
               <input
-                id="search questions"
+                id="question-search"
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search questions..."
                 className="w-full rounded-xl border border-white/10 bg-navy-800 py-2.5 pl-9 pr-10 text-sm text-white outline-none placeholder:text-gray-500 focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500"
               />
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-gray-400 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-gray-400 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
             </div>
           </div>
 
           {/* Filters */}
-          <div className="mb-6 flex flex-col gap-4 md:flex-row">
-            <div>
-              <label
-                htmlFor="domain-filter"
-                className="mb-2 block text-xs font-semibold uppercase tracking-wider text-gray-400"
-              >
+          <div className="mb-6 flex flex-col gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-gray-400">
                 Domain
-              </label>
-              <select
-                id="domain-filter"
-                value={domainFilter}
-                onChange={(e) => setDomainFilter(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-navy-800 px-4 py-3 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="All Domains">All Domains</option>
-                {['Design Verification', 'RTL Design', 'STA', 'DFT'].map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
+              </span>
+              {DOMAIN_FILTERS.map((domain) => (
+                <button
+                  key={domain}
+                  type="button"
+                  aria-pressed={domainFilter === domain}
+                  onClick={() => setDomainFilter(domain)}
+                  className={`rounded-lg border px-3 py-1.5 text-sm transition-colors ${
+                    domainFilter === domain
+                      ? 'border-blue-500/60 bg-blue-500/20 text-blue-200'
+                      : 'border-white/10 bg-navy-800 text-gray-300 hover:bg-white/5'
+                  }`}
+                >
+                  {domain}
+                </button>
+              ))}
             </div>
-            <div>
-              <label
-                htmlFor="difficulty-filter"
-                className="mb-2 block text-xs font-semibold uppercase tracking-wider text-gray-400"
-              >
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-gray-400">
                 Difficulty
-              </label>
-              <select
-                id="difficulty-filter"
-                value={difficultyFilter}
-                onChange={(e) => setDifficultyFilter(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-navy-800 px-4 py-3 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="All Difficulties">All Difficulties</option>
-                {['Beginner', 'Intermediate'].map((d) => (
-                  <option key={d} value={d.toLowerCase()}>
-                    {d}
-                  </option>
-                ))}
-              </select>
+              </span>
+              {DIFFICULTY_FILTERS.map((difficulty) => (
+                <button
+                  key={difficulty}
+                  type="button"
+                  aria-pressed={difficultyFilter === difficulty}
+                  onClick={() => setDifficultyFilter(difficulty)}
+                  className={`rounded-lg border px-3 py-1.5 text-sm transition-colors ${
+                    difficultyFilter === difficulty
+                      ? 'border-green-500/60 bg-green-500/20 text-green-200'
+                      : 'border-white/10 bg-navy-800 text-gray-300 hover:bg-white/5'
+                  }`}
+                >
+                  {difficulty}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -313,12 +394,12 @@ export default function QuestionBankPage() {
           <div className="space-y-4">
             {filteredQuestions.length === 0 ? (
               <GlassCard className="p-10 text-center text-gray-400">
-                <p>No questions match your filters.</p>
+                <p>No questions found</p>
                 <button
                   onClick={clearFilters}
                   className="mt-4 rounded-lg border border-white/10 px-4 py-2 text-sm text-white hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                 >
-                  Clear filters
+                  Clear Filters
                 </button>
               </GlassCard>
             ) : (
@@ -327,6 +408,7 @@ export default function QuestionBankPage() {
                   <GlassCard
                     key={question.id}
                     className="p-6 hover:border-blue-500/50 transition-all cursor-pointer"
+                    onClick={() => setSelectedQuestion(question)}
                   >
                     <div className="flex items-center justify-between mb-4">
                       <div>
@@ -412,11 +494,11 @@ export default function QuestionBankPage() {
                       {selectedQuestion.options.map((option, idx) => (
                         <div
                           key={idx}
-                          className={`flex items-center gap-3 p-3 rounded-lg border ${
+                          className={`flex items-center gap-3 p-3 rounded-lg border mb-2 ${
                             option === selectedQuestion.correct_answer
                               ? 'border-green-500/40 bg-green-500/10'
                               : 'border-white/10 bg-white/5'
-                        }`}
+                          }`}
                         >
                           <div className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-xs font-bold text-white">
                             {String.fromCharCode(65 + idx)}
@@ -424,6 +506,13 @@ export default function QuestionBankPage() {
                           <span className="text-sm text-gray-300">{option}</span>
                         </div>
                       ))}
+                    </div>
+                  )}
+
+                  {!selectedQuestion.options && selectedQuestion.correct_answer && (
+                    <div className="mt-6 rounded-lg border border-green-500/30 bg-green-500/10 p-4">
+                      <h4 className="font-bold text-white mb-2">Model Answer</h4>
+                      <p className="text-sm text-gray-200">{selectedQuestion.correct_answer}</p>
                     </div>
                   )}
 

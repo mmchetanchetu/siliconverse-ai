@@ -5,7 +5,7 @@ export const dvProcessesSchedulingTopics: LearningTopic[] = [
     slug: 'systemverilog-processes-scheduling',
     name: 'SystemVerilog Processes & Scheduling',
     difficulty: 'intermediate',
-    estimatedMinutes: 40,
+    estimatedMinutes: 60,
     summary: 'How a SystemVerilog simulation actually executes: the stratified event queue (Preponed, Active, Inactive, NBA, Observed, Reactive, Postponed), how processes are started, how fork...join variants work, and why nonblocking assignments eliminate the classic sequential race.',
     keyConcepts: [
       'Simulation time vs simulation time step',
@@ -14,7 +14,8 @@ export const dvProcessesSchedulingTopics: LearningTopic[] = [
       'Processes: initial, always, always_comb, always_ff, always_latch, final',
       'fork...join, join_any, join_none, wait fork, disable fork',
       'Delta cycles and #0 delays',
-      'Race conditions and race-free coding guidelines'
+      'Race conditions and race-free coding guidelines',
+      'Interprocess communication with events, semaphores and mailboxes'
     ],
     body: `## Overview
 
@@ -31,7 +32,12 @@ This lesson builds the scheduler model from first principles, then shows how pro
 - Predict when a blocking assignment, a nonblocking assignment and a \`#0\` delay actually take effect.
 - Use \`fork...join\`, \`join_any\`, \`join_none\`, \`wait fork\` and \`disable fork\` correctly.
 - Recognise the classic blocking/nonblocking bugs and fix them.
+- Synchronise concurrent processes with events, semaphores and mailboxes.
 - Write race-free testbench and RTL code and debug scheduling problems with confidence.
+
+## Getting the most out of this lesson
+
+Scheduling is the one SystemVerilog topic where reading alone is not enough: you have to predict what code prints and what a waveform shows *before* you run it. For each region, ask two questions: **what value is being updated?** (Active vs NBA) and **when is it being sampled?** (Preponed for assertions and clocking blocks, Postponed for \`$strobe\`). Every code snippet below is small enough to paste into any simulator; run them, compare the output with your prediction, and only then move on.
 
 ## Simulation time is not a single instant
 
@@ -69,6 +75,8 @@ The Active region is where ordinary execution happens:
 - \`$display\`, \`$finish\`, \`$stop\` execute here.
 
 Because Active can schedule more Active events, a chain of purely combinational logic can settle completely inside one time step. The catch: when several processes are sensitive to the same event (such as \`posedge clk\`), *the order in which they run is not defined by the language*. Code that depends on that order has a **race condition**.
+
+> **Quick check:** Two \`always\` blocks both trigger on \`posedge clk\`; the first does \`x = x + 1;\` and the second does \`$display(x);\`. Is the printed value predictable? **Answer:** No — both statements run in Active and the LRM leaves the order of active events unspecified.
 
 ### Inactive — the home of \`#0\`
 
@@ -225,7 +233,50 @@ end
 
 Because the Inactive region runs in the same time step, \`#0\` does *not* advance simulation time — but it also does not make code "instant". It changes the relative order of processes, and any fix that depends on that ordering is fragile.
 
-## Common race conditions and how to avoid them
+## Interprocess communication: events, semaphores and mailboxes
+
+Processes often need to wait for each other or exchange data. SystemVerilog provides three built-in synchronisation primitives:
+
+| Primitive | Purpose | Key operations |
+|---|---|---|
+| \`event\` | Lightweight notification (no data) | \`-> ev;\` triggers, \`@(ev);\` or \`wait(ev.triggered);\` waits |
+| \`semaphore\` | Resource guard with a key count | \`new(n)\`, \`get(k)\`, \`put(k)\`, \`try_get(k)\` |
+| \`mailbox\` | Thread-safe FIFO with optional bound | \`new(size)\`, \`put(item)\`, \`get(item)\`, \`try_put\`, \`try_get\`, \`num()\` |
+
+~~~verilog
+event start_ev;
+initial begin
+  #5 -> start_ev;                    // trigger
+end
+initial begin
+  @(start_ev);                       // blocks until triggered
+  $display("worker woke at %0t", $time);
+end
+~~~
+
+~~~verilog
+semaphore bus_lock = new(1);         // one key: a mutex
+task automatic locked_access(int id);
+  bus_lock.get(1);                   // blocks while no key is available
+  $display("agent %0d owns the bus at %0t", id, $time);
+  #10;
+  bus_lock.put(1);                   // release the key
+endtask
+~~~
+
+~~~verilog
+mailbox #(int) mbox = new(4);        // bounded mailbox, capacity 4
+initial begin
+  fork
+    begin mbox.put(42); $display("producer put 42"); end
+    begin int v; mbox.get(v); $display("consumer got %0d", v); end
+  join
+end
+~~~
+
+> **Quick check:** An \`event\` is triggered at 10 ns before another process reaches \`@(ev);\`. Does that process wake up at 10 ns? **Answer:** No. \`@(ev)\` blocks for the *next* trigger; to detect an already-triggered event in the same time step, use \`wait(ev.triggered);\` (which only holds for the time step in which the trigger occurred).
+
+## Common beginner mistakes and race conditions
 
 ### Read/write race between two clocked blocks
 
@@ -260,19 +311,27 @@ initial b = a;   // may run before or after the first block
 
 The order of two \`initial\` blocks at time 0 is unspecified. Never initialise one block from another's variable; use a reset or put dependent setup in the same process.
 
-## Practice labs
+## Practice exercises and labs
 
-### Lab 1 — Prove NBA vs blocking with a waveform
+### Exercise 1 — Prove NBA vs blocking with a waveform
 
-Write a module with two two-stage pipelines side by side: one using \`<=\`, one using \`=\`. Drive the input with a counter in an \`initial\` block and capture the outputs in a waveform. Measure the lag (in clock cycles) between input and each output. Expected: the nonblocking pipeline lags by two cycles; the blocking pipeline's second stage collapses onto the first.
+Write a module with two two-stage pipelines side by side: one using \`<=\`, one using \`=\`. Drive the input with a counter in an \`initial\` block and capture the outputs in a waveform. Measure the lag (in clock cycles) between input and each output.
 
-### Lab 2 — \`$display\` vs \`$strobe\`
+### Exercise 2 — \`$display\` vs \`$strobe\`
 
 Schedule a nonblocking update and call both \`$display\` and \`$strobe\` in the same time step, as in the example above. Record both outputs and explain why they differ. Then move the \`$display\` after a \`#1\` and confirm it agrees with \`$strobe\`.
 
-### Lab 3 — \`fork...join_any\` timeout with \`disable fork\`
+### Exercise 3 — \`fork...join_any\` timeout with \`disable fork\`
 
-Fork a \`forever #5\` ticker and a \`#20 disable fork\` timeout, joined with \`join_any\`. Count the ticks before the fork is disabled. Repeat the lab with the timeout set to 17 ns and explain the count. Then wrap the fork in a task so that \`disable fork\` cannot affect unrelated processes.
+Fork a \`forever #5\` ticker and a \`#20 disable fork\` timeout, joined with \`join_any\`. Count the ticks before the fork is disabled. Repeat the exercise with the timeout set to 17 ns and explain the count. Then wrap the fork in a task so that \`disable fork\` cannot affect unrelated processes.
+
+### Hints and solutions
+
+**Exercise 1 solution.** The nonblocking pipeline behaves as two real flip-flops: stage 1 captures \`a\` on each edge, stage 2 captures stage 1's previous value, so the output lags the input by two cycles. The blocking pipeline evaluates \`b = a; c = b;\` in order within the same Active region, so \`c\` receives the new \`a\` immediately — both outputs change on the same edge as the input (zero-cycle lag) and the pipeline depth disappears. (Hint: to see the difference in a waveform, print or plot \`a\`, \`b\`, \`c\` at every edge and tabulate them before trusting the viewer.)
+
+**Exercise 2 solution.** \`$display\` runs in Active, before the nonblocking update commits, so it prints the old value (\`0\`); \`$strobe\` runs in Postponed, after NBA, so it prints the new value (\`1\`). After the \`#1\` delay the \`$display\` runs in a later time step, where the update has already happened, so both print \`1\`. (Hint: move the \`$strobe\` and \`$display\` lines around; the strobe result does not depend on statement order.)
+
+**Exercise 3 solution.** With a 20 ns timeout, the ticker prints at 5, 10 and 15 ns (three ticks); at 20 ns the timeout executes \`disable fork\` and the remaining child is killed before it can print at 20 ns. With a 17 ns timeout, ticks print at 5, 10 and 15 ns and the timeout fires at 17 ns — still three ticks. To keep \`disable fork\` from killing unrelated child threads, start the fork inside an automatic task and call \`disable fork\` from a child of that task's fork, or keep handles from \`process::self()\` and call \`kill()\` on the exact process. (Hint: remember that \`disable fork\` targets all descendants of the calling process, not just the fork block syntactically next to it.)
 
 ## Interview questions & answers
 
@@ -314,13 +373,143 @@ Fork a \`forever #5\` ticker and a \`#20 disable fork\` timeout, joined with \`j
 - Preponed samples, Active executes blocking code and evaluates nonblocking right-hand sides, Inactive holds \`#0\`, NBA commits nonblocking updates, Observed evaluates concurrent assertions, Reactive runs program blocks and assertion actions, Postponed runs \`$strobe\`/\`$monitor\`.
 - Nonblocking assignments model simultaneous flip-flop updates; blocking assignments in sequential code collapse pipelines and create races.
 - \`fork...join\` variants control concurrency; \`join_none\` children start only when the parent blocks; \`disable fork\` kills all children of the calling process.
+- Events notify without data, semaphores guard a counted resource, and mailboxes pass typed data between processes.
 - Use \`$strobe\` for settled values and never rely on time-0 \`initial\` ordering.
 
 ## References
 
-- IEEE 1800-2017 / 1800-2023 SystemVerilog LRM — Clause 4 (Scheduling semantics), Clause 9 (Processes), Clause 13 (Tasks and functions).
+- IEEE 1800-2017 / 1800-2023 SystemVerilog LRM — Clause 4 (Scheduling semantics), Clause 9 (Processes), Clause 13 (Tasks and functions), Clause 15 (Interprocess synchronization).
 - Doulos *SystemVerilog for Verification Engineers* — scheduling and event regions material.
 - Verification Academy — "SystemVerilog Event Regions" and "Scheduling Semantics" articles.
-- Original prose and examples only; no copyrighted LRM text reproduced.`
+- Original prose and examples only; no copyrighted LRM text reproduced.`,
+    academic: {
+      prerequisites: ['systemverilog-basics', 'oop-concepts'],
+      outcomes: [
+        'Explain why a single simulation time step is an ordered sequence of scheduling regions rather than one instant',
+        'Predict the output of blocking and nonblocking assignments, $display and $strobe in a given time step',
+        'Describe how the Active, Inactive and NBA regions iterate as delta cycles within one time step',
+        'Use fork...join, join_any, join_none, wait fork and disable fork correctly, including scoping disable fork safely',
+        'Synchronise processes with events, semaphores and mailboxes',
+        'Identify and fix read/write races, display races and time-0 ordering races in RTL and testbench code'
+      ],
+      glossary: [
+        { term: 'Stratified event queue', definition: 'The IEEE 1800 model in which a time step is divided into ordered regions; events are placed in a region and processed in region order.' },
+        { term: 'Active region', definition: 'Region where blocking assignments, right-hand sides of nonblocking assignments, continuous assignments and $display execute.' },
+        { term: 'NBA region', definition: 'Region where the left-hand-side updates of nonblocking assignments are applied, after Active and Inactive are empty.' },
+        { term: 'Preponed region', definition: 'First region of a time step, used to sample values for concurrent assertions and clocking blocks before any signal updates.' },
+        { term: 'Observed region', definition: 'Region in which concurrent assertion property expressions are evaluated using the values sampled in Preponed.' },
+        { term: 'Reactive region', definition: 'Region where program blocks and pass/fail action blocks of concurrent assertions execute.' },
+        { term: 'Postponed region', definition: 'Final region of a time step where $strobe and $monitor read fully settled values; no new events may be scheduled there.' },
+        { term: 'Delta cycle', definition: 'A zero-simulation-time iteration of the Active/Inactive/NBA loop triggered by events that schedule further events at the same simulation time.' },
+        { term: 'Race condition', definition: 'A situation where the result of a simulation depends on the unspecified execution order of concurrent processes in the same region.' }
+      ],
+      quiz: [
+        {
+          id: 'systemverilog-processes-scheduling-q1',
+          type: 'mcq',
+          difficulty: 'beginner',
+          question: 'In which scheduling region are the left-hand-side updates of nonblocking assignments applied?',
+          options: ['Active', 'Inactive', 'NBA', 'Observed'],
+          answer: 2,
+          explanation: 'Nonblocking assignment right-hand sides are evaluated in Active, but the left-hand-side updates are deferred to the NBA region.'
+        },
+        {
+          id: 'systemverilog-processes-scheduling-q2',
+          type: 'mcq',
+          difficulty: 'intermediate',
+          question: 'A testbench executes `a <= 1; $display("%0d", a); $strobe("%0d", a);` when `a` was 0. What is printed, in order?',
+          options: ['0 then 1', '1 then 1', '0 then 0', '1 then 0'],
+          answer: 0,
+          explanation: '$display runs in Active before the NBA update, so it prints 0; $strobe runs in Postponed after the update, so it prints 1.'
+        },
+        {
+          id: 'systemverilog-processes-scheduling-q3',
+          type: 'mcq',
+          difficulty: 'intermediate',
+          question: 'Inside a fork...join_none, when do the spawned child processes begin executing?',
+          options: ['Immediately, in parallel with the parent', 'Only after the parent suspends or terminates', 'After the first time step completes', 'In the Postponed region of the current time step'],
+          answer: 1,
+          explanation: 'join_none lets the parent continue without blocking; the children are scheduled but do not start until the parent thread suspends or terminates.'
+        },
+        {
+          id: 'systemverilog-processes-scheduling-q4',
+          type: 'true-false',
+          difficulty: 'beginner',
+          question: 'The `#0` delay advances simulation time to the next time step.',
+          answer: 'False',
+          explanation: '#0 schedules the following statement into the Inactive region of the same time step; simulation time does not advance.'
+        },
+        {
+          id: 'systemverilog-processes-scheduling-q5',
+          type: 'short',
+          difficulty: 'advanced',
+          question: 'Why do nonblocking assignments model flip-flops correctly in a shift register?',
+          answer: 'All right-hand sides are evaluated in Active using pre-edge values, and all left-hand-side updates commit together in NBA, so no stage sees another stage\u2019s new value in the same edge.',
+          explanation: 'Blocking assignments update in place, so a second stage would read the first stage\u2019s brand-new value and collapse the pipeline.'
+        }
+      ],
+      labs: [
+        {
+          id: 'systemverilog-processes-scheduling-lab1',
+          title: 'NBA vs blocking two-stage pipeline',
+          prompt: 'Build a module containing two identical two-stage pipelines side by side: one coded with <= and one with =. Drive a counter into both on successive posedges of clk and print a, b and c each cycle for 6 cycles. Compare the lag between input and output for each pipeline.',
+          expectedOutcome: 'The nonblocking pipeline output lags the input by two clock cycles; the blocking pipeline output changes on the same edge as the input (zero-cycle lag), demonstrating pipeline collapse.',
+          solutionOutline: 'Use always_ff @(posedge clk) begin b <= a; c <= b; end for the NBA pipeline and always @(posedge clk) begin b2 = a; c2 = b2; end for the blocking pipeline. Print all signals in a single $strobe per cycle and tabulate the first four edges.',
+          rubric: [
+            { criterion: 'Both pipelines compile and produce distinct behaviours', weight: 40 },
+            { criterion: 'Correct cycle-by-cycle table and explanation of why blocking collapses the pipeline', weight: 40 },
+            { criterion: 'Uses $strobe or a settled sampling point for prints', weight: 20 }
+          ],
+          tool: 'Any SV simulator'
+        },
+        {
+          id: 'systemverilog-processes-scheduling-lab2',
+          title: 'Fork-join_any timeout with a scoped disable fork',
+          prompt: 'Write a task that forks a forever ticker (#5 per tick) and a timeout thread that kills the fork at 20 ns, joined with join_any. Then change the timeout to 17 ns and run again. Finally wrap the fork in an automatic task so disable fork cannot kill unrelated sibling threads.',
+          expectedOutcome: 'With 20 ns and 17 ns timeouts the ticker prints exactly three ticks (at 5, 10 and 15 ns) before being killed; the parent resumes when the timeout fires, and unrelated processes outside the task continue running.',
+          solutionOutline: 'Inside an automatic task, fork the ticker and the timeout; the timeout thread executes #20 disable fork; then join_any. Explain that disable fork terminates all descendants of the calling process, which is why the fork is isolated in its own task. For finer control, capture process handles with process::self() and call kill().',
+          rubric: [
+            { criterion: 'Ticker and timeout produce the expected tick count for both timeouts', weight: 50 },
+            { criterion: 'Correct explanation of disable fork scope and how task isolation prevents collateral kills', weight: 50 }
+          ],
+          tool: 'Any SV simulator'
+        },
+        {
+          id: 'systemverilog-processes-scheduling-lab3',
+          title: 'Semaphore and mailbox producer-consumer',
+          prompt: 'Create two producer threads and one consumer sharing a bounded mailbox of depth 4 and a semaphore initialised with 2 keys. Each producer sends three tagged items after acquiring a key; the consumer receives all six, prints each, and releases a key. Verify no item is lost and at most two producers are active at once.',
+          expectedOutcome: 'All six items are received exactly once; the printed output shows at most two producers holding keys concurrently, and the consumer never blocks indefinitely.',
+          solutionOutline: 'Declare mailbox #(int) mbox = new(4); semaphore sem = new(2); in each producer call sem.get(1), put three items, then sem.put(1). The consumer calls mbox.get(v) six times. Join all threads with fork...join and check a count at the end.',
+          rubric: [
+            { criterion: 'All items transferred with no loss or duplication', weight: 50 },
+            { criterion: 'Semaphore and mailbox used with correct blocking calls and capacities', weight: 30 },
+            { criterion: 'Explanation of how get/put block when empty/full', weight: 20 }
+          ],
+          tool: 'Any SV simulator'
+        }
+      ],
+      examples: [
+        {
+          id: 'systemverilog-processes-scheduling-ex1',
+          title: 'Display vs strobe and NBA vs blocking',
+          language: 'systemverilog',
+          notes: 'Run the snippet from the Display race section to observe Active vs Postponed printing; run the shift-register snippet to observe two-stage lag vs collapse.',
+          expectedOutput: 'display: a=0 ... then strobe : a=1 ... for the NBA update example.'
+        }
+      ],
+      references: [
+        { title: 'IEEE Standard for SystemVerilog (IEEE 1800-2017 / 1800-2023)', authors: ['IEEE'], publisher: 'IEEE', year: 2017, clause: 'Clause 4 Scheduling semantics; Clause 9 Processes; Clause 15 Interprocess synchronization', kind: 'standard' },
+        { title: 'SystemVerilog for Verification', authors: ['Chris Spear', 'Greg Tumbush'], publisher: 'Springer', edition: '3rd', year: 2012, kind: 'book' },
+        { title: 'Verification Academy — SystemVerilog Event Regions and Scheduling Semantics', publisher: 'Siemens EDA', kind: 'course', url: 'https://verificationacademy.com', accessed: '2026-12-26' }
+      ],
+      sources: [
+        { url: 'https://standards.ieee.org/ieee/1800/7103/', licence: 'IEEE 1800 standard (purchase; cited only)', accessed: '2026-12-26', usage: 'paraphrase' }
+      ],
+      version: '1.0',
+      reviewStatus: 'in-review',
+      lastReviewed: '2026-12-26',
+      reviewers: ['SiliconVerse DV Curriculum'],
+      tags: ['systemverilog', 'scheduling', 'event-regions', 'fork-join', 'delta-cycle', 'race-conditions', 'semaphore', 'mailbox']
+    }
   }
 ];
