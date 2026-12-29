@@ -175,10 +175,10 @@ function useQuiz(initialQuestions: QuizQuestion[]) {
     if (typeof question.answer === 'number') {
       setScore(prev => prev + (String(question.answer) === String(answer) ? 1 : 0));
     } else {
-      setScore(prev => prev + (question.answer === String(answer) ? 1 : 0));
+      setScore(prev => prev + (question.answer.toLowerCase() === String(answer).trim().toLowerCase() ? 1 : 0));
     }
     setShowResult(true);
-  });
+  }, [question]);
 
   const next = useCallback(() => {
     setShowResult(false);
@@ -205,8 +205,14 @@ function useQuiz(initialQuestions: QuizQuestion[]) {
 /** Render a single interactive quiz question with options. */
 function QuizQuestionUI({ question }: { question: QuizQuestion; onSelect?: (ans: string | number) => void; onNext?: () => void; onPrev?: () => void }) {
   const { question: q, currentIndex, total, answered, score, showResult, completedCount, selectAnswer, next, prev } = useQuiz([question]);
+  const [draft, setDraft] = useState('');
 
   if (showResult) {
+    const isCorrect = answered[q.id] !== undefined && (
+      typeof q.answer === 'number'
+        ? String(q.answer) === String(answered[q.id])
+        : q.answer.toLowerCase() === String(answered[q.id]).trim().toLowerCase()
+    );
     return (
       <div className="my-8 p-6 rounded-xl border border-white/10 bg-[#0b1220]">
         <p className="mb-4 text-lg text-white">
@@ -216,9 +222,12 @@ function QuizQuestionUI({ question }: { question: QuizQuestion; onSelect?: (ans:
           Score: {score} / {total}
         </p>
         <p className="text-white">
-          {answered[q.id] === String(q.answer) || (typeof q.answer === 'number' && String(q.answer) === String(answered[q.id]))
+          {isCorrect
             ? 'Correct ✓' : 'Incorrect ✗ — The correct answer is: ' + (typeof q.answer === 'number' ? `#${q.answer}` : q.answer)}
         </p>
+        {!isCorrect && q.explanation && (
+          <p className="mt-3 text-sm text-gray-400">{q.explanation}</p>
+        )}
         <button
           onClick={next}
           className="mt-4 rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-blue-300 hover:bg-white/5 hover:text-blue-400 transition-all"
@@ -295,20 +304,22 @@ function QuizQuestionUI({ question }: { question: QuizQuestion; onSelect?: (ans:
   return (
     <div className="my-6 p-5 rounded-xl border border-white/10 bg-[#0b1220]">
       <p className="mb-4 text-lg text-white">{q.question}</p>
-      <input
-        type="text"
-        value={answered[q.id] || ''}
-        onChange={e => selectAnswer(e.target.value)}
-        className="w-full rounded-xl border border-white/10 bg-navy-800 px-4 py-3 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500"
-        aria-label="Your answer"
-        placeholder="Type your answer..."
-      />
-      {showResult && (
-        <p className="mt-3 text-sm text-gray-400">
-          {answered[q.id] === String(q.answer) || (typeof q.answer === 'number' && String(q.answer) === String(answered[q.id]))
-            ? 'Correct ✓' : 'Try again — ' + q.explanation}
-        </p>
-      )}
+      <div className="flex gap-3">
+        <input
+          type="text"
+          value={draft}
+          onChange={e => setDraft(e.target.value)}
+          className="w-full rounded-xl border border-white/10 bg-navy-800 px-4 py-3 text-sm text-white outline-none focus:border-blue-500/60 focus:ring-2 focus:ring-blue-500"
+          aria-label="Your answer"
+          placeholder="Type your answer..."
+        />
+        <button
+          onClick={() => selectAnswer(draft)}
+          className="shrink-0 rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-blue-300 hover:bg-white/5 hover:text-blue-400 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+        >
+          Check
+        </button>
+      </div>
     </div>
   );
 }
@@ -325,22 +336,21 @@ function QuizNav({ total, currentIndex, completedCount, onPrev, onNext }: { tota
           Prev
         </button>
       )}
-      {showResult && currentIndex < total - 1 && (
-        <button
-          onClick={onNext}
-          className="flex-1 rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-blue-300 hover:bg-white/5 hover:text-blue-300 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-        >
-          Next →
-        </button>
-      )}
-      {showResult && completedCount >= total - 1 && (
+      {completedCount >= total - 1 ? (
         <button
           onClick={onNext}
           className="flex-1 rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-green-400 bg-green-500/20 hover:bg-green-500/25 transition-all"
         >
           ✓ Completed
         </button>
-      )}
+      ) : currentIndex < total - 1 ? (
+        <button
+          onClick={onNext}
+          className="flex-1 rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-blue-300 hover:bg-white/5 hover:text-blue-300 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+        >
+          Next →
+        </button>
+      ) : null}
     </div>
   );
 }
