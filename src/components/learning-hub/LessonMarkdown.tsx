@@ -1,6 +1,6 @@
 'use client';
 
-import { Children, isValidElement, useRef, useState } from 'react';
+import { Children, isValidElement, useCallback, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
