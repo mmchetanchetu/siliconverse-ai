@@ -16,6 +16,8 @@ import verilog from 'highlight.js/lib/languages/verilog';
 
 const LANGUAGE_LABELS: Record<string, string> = {
   verilog: 'SystemVerilog / Verilog',
+  systemverilog: 'SystemVerilog / Verilog',
+  sv: 'SystemVerilog / Verilog',
   tcl: 'Tcl',
   bash: 'Bash',
   python: 'Python',
@@ -30,7 +32,7 @@ const REHYPE_PLUGINS: any[] = [
     rehypeHighlight,
     {
       plainText: ['text'],
-      languages: { bash, c, makefile, perl, python, tcl, verilog },
+      languages: { bash, c, makefile, perl, python, tcl, verilog, systemverilog: verilog, sv: verilog },
     },
   ],
 ];
