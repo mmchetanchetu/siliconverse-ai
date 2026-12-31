@@ -9,6 +9,7 @@ import { dvUvmFactoryEnvTopics } from './dv/uvm-factory-env';
 import { dvUvmRalTopics } from './dv/uvm-ral';
 import { dvFormalTopics } from './dv/formal';
 import { dvEmulationTopics } from './dv/emulation';
+import { dvPowerAssertionTopics } from './dv/power-assertion';
 import { dvPlanningTopics } from './dv/verification-planning';
 import { dvRandomizationAdvancedTopics } from './dv/randomization-advanced';
 import { dvTlMAnalysisCommunicationTopics } from './dv/tlm-analysis-communication';
@@ -55,6 +56,7 @@ export const designVerificationTopics: LearningTopic[] = [
   ...pick(dvUvmRalTopics, ['register-models-ral']),
   ...pick(dvFormalTopics, ['formal-verification']),
   ...pick(dvEmulationTopics, ['emulation']),
+  ...dvPowerAssertionTopics,
   ...pick(dvApbAhvVerificationTopics, ['amba-apb-ahb-verification']),
   ...pick(dvAxiVerificationTopics, ['amba-axi-verification']),
   ...pick(dvRiscvCoreVerificationTopics, ['riscv-core-verification']),
