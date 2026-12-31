@@ -436,8 +436,8 @@ async function main() {
     await page.waitForTimeout(900);
     const text = await assertHealthyPage('Design Verification');
     assert(text.includes('SystemVerilog Basics'), 'SystemVerilog Basics topic missing');
-    assert(/28\s+topics/i.test(text), 'expected 28 DV topics');
-    assert(/94 lessons/.test(text), 'catalog lesson count missing');
+    assert(/29\s+topics/i.test(text), 'expected 29 DV topics');
+    assert(/95 lessons/.test(text), 'catalog lesson count missing');
   });
 
   await step('Learning Hub', 'Opening a topic renders markdown lesson + key concepts in a drawer', async () => {

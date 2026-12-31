@@ -10,6 +10,7 @@ import { dvUvmRalTopics } from './dv/uvm-ral';
 import { dvFormalTopics } from './dv/formal';
 import { dvEmulationTopics } from './dv/emulation';
 import { dvPowerAssertionTopics } from './dv/power-assertion';
+import { dvSerialProtocolTopics } from './dv/serial-protocols';
 import { dvPlanningTopics } from './dv/verification-planning';
 import { dvRandomizationAdvancedTopics } from './dv/randomization-advanced';
 import { dvTlMAnalysisCommunicationTopics } from './dv/tlm-analysis-communication';
@@ -57,6 +58,7 @@ export const designVerificationTopics: LearningTopic[] = [
   ...pick(dvFormalTopics, ['formal-verification']),
   ...pick(dvEmulationTopics, ['emulation']),
   ...dvPowerAssertionTopics,
+  ...dvSerialProtocolTopics,
   ...pick(dvApbAhvVerificationTopics, ['amba-apb-ahb-verification']),
   ...pick(dvAxiVerificationTopics, ['amba-axi-verification']),
   ...pick(dvRiscvCoreVerificationTopics, ['riscv-core-verification']),
