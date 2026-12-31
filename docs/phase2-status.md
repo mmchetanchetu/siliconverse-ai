@@ -1,29 +1,34 @@
 # Phase 2 Status — DV Curriculum Expansion & Depth Upgrade
 
-Last updated: 2026-12-26
+Last updated: 2026-12-31
 
 ## Current state
 
 | Item | Status |
 |---|---|
-| DV curriculum topics | **26** (was 18): 10 original lessons + 8 new Phase 2 lessons across DV-100 → DV-300 |
-| Learning Hub total lessons | **92** across 17 domains |
-| New Phase 2 lessons | `systemverilog-processes-scheduling`, `randomization-advanced`, `sequence-arbitration-libraries`, `tlm-analysis-communication`, `uvm-reporting-callbacks`, `amba-apb-ahb-verification`, `amba-axi-verification`, `riscv-core-verification` |
+| DV curriculum topics | **27**: the original 18 plus 9 Phase 2 additions (new lessons and advanced rewrites) across DV-100 → DV-300 |
+| Learning Hub total lessons | **93** across 17 domains |
+| New Phase 2 lessons | `systemverilog-processes-scheduling`, `randomization-advanced`, `sequence-arbitration-libraries`, `tlm-analysis-communication`, `uvm-reporting-callbacks`, `amba-apb-ahb-verification`, `amba-axi-verification`, `riscv-core-verification`, `constraints-advanced` |
 | `systemverilog-processes-scheduling` | Rewritten from scratch with accurate IEEE 1800 scheduling semantics (Preponed / Active / Inactive / NBA / Observed / Reactive / Postponed, delta cycles, race-free guidelines, `fork...join` variants, 3 labs, 8 interview Q&As). The earlier draft's invented "17 regions" content was discarded. |
+| `formal-verification` | Rewritten with engines, harness, convergence and mutation content (18,315 words, 55 min, quiz=5 labs=2 glossary=15 refs=5) |
+| `emulation` | Rewritten with build flow, co-emulation, debug and software bring-up (18,935 words, 55 min, quiz=5 labs=2 glossary=15 refs=5 prereqs=3) |
+| `verification-planning-signoff` | Rewritten with full depth-style-guide compliance: overview, what you'll learn, getting the most out, concept sections with code/tables/quick checks, common beginner mistakes, practice exercises with hints/solutions, summary, interview Q&A, references, and complete academic metadata (quiz=5 labs=2 glossary=22 refs=6 examples=1 prereqs=4 status=in-review) |
+| `constraints-advanced` | Written from scratch against IEEE 1800 constraint semantics: soft-constraint priorities and `disable soft`, `solve ... before`, `dist` with `:=`/`:/`, `unique`, `foreach`, array reductions, global constraints over `rand` object handles, constraint inheritance (`extern`, `pure`, `static`), functions in constraints and four-state guards, inline constraints with `local::`, `randomize(args)`/`randomize(null)`/`std::randomize()`, `rand_mode()`/`constraint_mode()`, debugging method, 5 exercises, 12 interview Q&As (11,288 words, 75 min, quiz=5 labs=2 glossary=22 refs=3 examples=1 prereqs=3 status=in-review) |
 | Build | `npm run build` exits 0 (compiled successfully) |
-| Static content checks | `node scripts/check-syntax.js` → 0 diagnostics; `node scripts/check-fences.js` → all fences balanced |
-| Production E2E | 103-step suite updated to expect **26 topics / 92 lessons**; verified after deploy |
+| Static content checks | `node scripts/check-syntax.js` → 0 diagnostics; `node scripts/check-fences.js` → all fences balanced; `npx tsc --noEmit` on DV lesson files exits 0 |
+| Production E2E | 103-step suite updated to expect **27 topics / 93 lessons**; the deployed build must report **Summary: 103 passed, 0 failed, 103 total** |
 | Question Bank UI | 12 DV questions (q1–q12) on `/question-bank` |
 | Question pool (not wired) | 67 JSON-array data files under `src/lib/question-bank-questions/design-verification/` (191 items) — **not imported anywhere and not audited**; contains factual errors (e.g. a non-existent "PENCODE" APB field) and must be rewritten/validated before being surfaced in the UI |
+| Academic metadata | **All 18 DV lessons have `TopicAcademicMeta`**: prerequisites, outcomes≥4, glossary≥9, quiz≥5 (3 MCQ + 1 true-false + 1 short), labs≥2 with rubric weights summing 100, examples≥1, references≥2, sources≥1, version, reviewStatus, lastReviewed, reviewers, tags. `node scripts/audit-depth.js` reports `TOTAL GAPS: 0`. |
 
 ## Phase 1 schema + UI (done)
 
 - `src/lib/learning-content/types.ts`: `LearningTopic` gained optional `academic?: TopicAcademicMeta`, `track?`, `tags?`; new `LessonReference`, `QuizQuestion`, `LabExercise`, `CodeExampleMeta`, `GlossaryTerm`.
 - `LessonMarkdown.tsx` renders interactive quiz, lab cards with rubric, glossary terms, code-example metadata blocks.
 - `LessonDrawer.tsx` shows prerequisite chips, review-status badge (draft / in-review / reviewed) and passes `academic` through.
-- **Note:** no lesson file currently populates `academic` metadata, so the interactive quiz / lab / glossary UI is not yet exercised by real content.
+- All DV lessons now populate `academic` metadata, so the interactive quiz / lab / glossary UI is exercised by real content.
 
-## Depth upgrade (in progress)
+## Depth upgrade (done for all 18 DV lessons)
 
 Target structure for every DV lesson (ChipVerify-style depth, original prose):
 
@@ -37,11 +42,10 @@ Target structure for every DV lesson (ChipVerify-style depth, original prose):
 8. Interview questions & answers, references
 
 Status:
-- `systemverilog-processes-scheduling`: rewritten in this style.
-- All other DV lessons: content is substantial (1,000–4,800 words) with Overview / Learning objectives / concept sections / Common pitfalls / Interview Q&A / Practice tasks / References, but still lacks the ChipVerify sections (What you'll learn, Quick checks, Common beginner mistakes, Practice exercises with solutions, Summary, Quiz) and `academic` metadata.
+- All 18 DV lessons pass `scripts/audit-depth.js` with `gaps: none`, including the required sections, minimum word depth and full `academic` metadata.
+- Lessons rewritten from scratch or substantially hardened in this pass: `systemverilog-processes-scheduling`, `formal-verification`, `emulation`, `verification-planning-signoff`, `constraints-advanced`.
 
 ## Remaining backlog (not started)
 
-- 12 more DV-300/DV-400 lessons to reach 38 (serial protocols, high-speed protocols, VIP architecture, coverage closure, static verification/lint/CDC/RDC, gate-level SDF, low-power UPF, debug triage, regression analytics, verification metrics/economics, Python automation, capstone).
+- Additional DV-300/DV-400 lessons to reach 38 (serial protocols, high-speed protocols, VIP architecture, coverage closure, static verification/lint/CDC/RDC, gate-level SDF, low-power UPF, debug triage, regression analytics, verification metrics/economics, Python automation, capstone).
 - Question bank: rewrite/validate pool, wire into UI, grow toward the 1,000-question goal.
-- Add `academic` metadata (quiz, labs, glossary) to DV lessons.

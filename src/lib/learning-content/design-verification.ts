@@ -1,4 +1,5 @@
 import type { LearningTopic } from './types';
+import { dvConstraintsTopics } from './dv/constraints';
 import { dvFoundationsTopics } from './dv/systemverilog-oop';
 import { dvConnectivityTopics } from './dv/connectivity-assertions';
 import { dvUvmComponentsTopics } from './dv/uvm-components';
@@ -50,6 +51,7 @@ export const designVerificationTopics: LearningTopic[] = [
 
   // ---- Advanced ----
   ...pick(dvUvmSequencesTopics, ['sequences-virtual-sequences']),
+  ...dvConstraintsTopics,
   ...pick(dvUvmRalTopics, ['register-models-ral']),
   ...pick(dvFormalTopics, ['formal-verification']),
   ...pick(dvEmulationTopics, ['emulation']),
