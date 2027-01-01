@@ -161,7 +161,7 @@ const components: Components = {
   },
 };
 
-/** Interactive quiz state (kept local to the drawer; server sync via API optional). */
+/** Interactive quiz state (kept local to the lesson view; server sync via API optional). */
 function useQuiz(initialQuestions: QuizQuestion[]) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answered, setAnswered] = useState<Record<string, string>>({});

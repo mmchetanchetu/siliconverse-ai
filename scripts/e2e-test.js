@@ -436,34 +436,34 @@ async function main() {
     await page.waitForTimeout(900);
     const text = await assertHealthyPage('Design Verification');
     assert(text.includes('SystemVerilog Basics'), 'SystemVerilog Basics topic missing');
-    assert(/29\s+topics/i.test(text), 'expected 29 DV topics');
-    assert(/95 lessons/.test(text), 'catalog lesson count missing');
+    assert(/30\s+topics/i.test(text), 'expected 30 DV topics');
+    assert(/96 lessons/.test(text), 'catalog lesson count missing');
   });
 
-  await step('Learning Hub', 'Opening a topic renders markdown lesson + key concepts in a drawer', async () => {
+  await step('Learning Hub', 'Opening a topic renders markdown lesson + key concepts on a full page', async () => {
     await page.getByTestId('topic-card-design-verification-systemverilog-basics').click();
     await page.getByTestId('lesson-drawer').waitFor({ timeout: 10000 });
     const text = await bodyText();
-    assert(text.toLowerCase().includes('key concepts'), 'Key Concepts missing in lesson drawer');
+    assert(text.toLowerCase().includes('key concepts'), 'Key Concepts missing in lesson page');
     assert(text.toLowerCase().includes('systemverilog / verilog'), 'code block language label missing');
     assert(text.includes('Overview'), 'rendered markdown heading missing');
     assert(!text.includes('## Overview'), 'markdown is being shown as raw text');
     assert(text.includes('Practice this topic'), 'practice links missing');
     await page.getByRole('button', { name: 'Close lesson' }).click();
     await page.waitForTimeout(400);
-    assert((await page.getByTestId('lesson-drawer').count()) === 0, 'lesson drawer did not close');
+    assert((await page.getByTestId('lesson-drawer').count()) === 0, 'lesson page did not close');
   });
 
-  await step('Learning Hub', 'Escape closes the lesson drawer and removes the topic URL param', async () => {
+  await step('Learning Hub', 'Escape closes the lesson page and removes the topic URL param', async () => {
     await page.getByTestId('topic-card-design-verification-systemverilog-basics').click();
     await page.getByTestId('lesson-drawer').waitFor({ timeout: 10000 });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
-    assert((await page.getByTestId('lesson-drawer').count()) === 0, 'Escape did not close the drawer');
+    assert((await page.getByTestId('lesson-drawer').count()) === 0, 'Escape did not close the lesson page');
     assert(!new URL(page.url()).searchParams.get('topic'), 'topic param still present after closing');
   });
 
-  await step('Learning Hub', 'Prev/Next topic navigation works inside the drawer', async () => {
+  await step('Learning Hub', 'Prev/Next topic navigation works inside the lesson page', async () => {
     await page.getByTestId('topic-card-design-verification-systemverilog-basics').click();
     await page.getByTestId('lesson-drawer').waitFor({ timeout: 10000 });
     await page.getByRole('button', { name: /Next topic: OOP Concepts/ }).click();
@@ -493,7 +493,7 @@ async function main() {
     await goto('/learning-hub?domain=dft&topic=atpg');
     await page.getByTestId('lesson-drawer').waitFor({ timeout: 10000 });
     const text = await bodyText();
-    assert(text.includes('ATPG'), 'ATPG drawer missing');
+    assert(text.includes('ATPG'), 'ATPG lesson page missing');
     assert(text.includes('Fault models'), 'ATPG lesson body not rendered');
     assert(text.includes('ATPG flow'), 'ATPG lesson section missing');
     await page.keyboard.press('Escape');

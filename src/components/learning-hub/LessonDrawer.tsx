@@ -122,23 +122,17 @@ export function LessonDrawer({
   ) : null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex justify-end">
-      <div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-        onClick={onClose}
-        aria-hidden="true"
-        data-testid="lesson-overlay"
-      />
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="lesson-title"
-        data-testid="lesson-drawer"
-        className="relative z-10 flex h-full w-full max-w-3xl flex-col border-l border-white/10 bg-navy-900 shadow-2xl"
-      >
-        {/* Header */}
-        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-white/10 px-5 pb-5 pt-6 sm:px-8">
+    <div
+      ref={panelRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lesson-title"
+      data-testid="lesson-drawer"
+      className="fixed inset-0 z-[60] flex h-full w-full flex-col bg-navy-900 text-white"
+    >
+      {/* Full-page lesson header */}
+      <header className="shrink-0 border-b border-white/10 bg-navy-900">
+        <div className="mx-auto flex w-full max-w-5xl items-start justify-between gap-4 px-5 pb-5 pt-6 sm:px-8">
           <div className="min-w-0">
             <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-gray-400">
               <span className="inline-flex items-center gap-1.5">
@@ -165,10 +159,10 @@ export function LessonDrawer({
                 </>
               )}
             </div>
-            <h2 id="lesson-title" className="text-2xl font-bold leading-tight text-white">
+            <h2 id="lesson-title" className="text-2xl font-bold leading-tight text-white sm:text-3xl">
               {topic.name}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-gray-400">{topic.summary}</p>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-gray-400">{topic.summary}</p>
             {/* Prerequisite chips shown under topic name */}
             {prerequisiteChips.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1">
@@ -185,10 +179,12 @@ export function LessonDrawer({
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
-        </header>
+        </div>
+      </header>
 
-        {/* Scrollable body */}
-        <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-8">
+      {/* Full-page scrollable lesson body */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-5xl px-5 py-6 sm:px-8">
           <section aria-label="Key concepts" className="mb-6">
             <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-gray-400">
               Key Concepts
@@ -284,9 +280,11 @@ export function LessonDrawer({
             </nav>
           )}
         </div>
+      </div>
 
-        {/* Footer */}
-        <footer className="shrink-0 border-t border-white/10 bg-navy-900 px-5 py-4 sm:px-8">
+      {/* Full-page footer */}
+      <footer className="shrink-0 border-t border-white/10 bg-navy-900">
+        <div className="mx-auto w-full max-w-5xl px-5 py-4 sm:px-8">
           {error && (
             <p role="alert" className="mb-2 text-xs text-red-400">
               {error}
@@ -316,8 +314,8 @@ export function LessonDrawer({
               {signedIn ? 'Progress is saved to your account.' : 'Sign in to sync progress across devices.'}
             </p>
           </div>
-        </footer>
-      </div>
+        </div>
+      </footer>
     </div>
   );
 }
