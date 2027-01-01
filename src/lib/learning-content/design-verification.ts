@@ -13,6 +13,7 @@ import { dvPowerAssertionTopics } from './dv/power-assertion';
 import { dvSerialProtocolTopics } from './dv/serial-protocols';
 import { dvVipTopics } from './dv/vip';
 import { dvCoverageClosureTopics } from './dv/coverage-closure-methodology';
+import { dvStaticVerificationTopics } from './dv/static-verification-lint-cdc-rdc';
 import { dvPlanningTopics } from './dv/verification-planning';
 import { dvRandomizationAdvancedTopics } from './dv/randomization-advanced';
 import { dvTlMAnalysisCommunicationTopics } from './dv/tlm-analysis-communication';
@@ -63,6 +64,7 @@ export const designVerificationTopics: LearningTopic[] = [
   ...dvSerialProtocolTopics,
   ...dvVipTopics,
   ...dvCoverageClosureTopics,
+  ...dvStaticVerificationTopics,
   ...pick(dvApbAhvVerificationTopics, ['amba-apb-ahb-verification']),
   ...pick(dvAxiVerificationTopics, ['amba-axi-verification']),
   ...pick(dvRiscvCoreVerificationTopics, ['riscv-core-verification']),
