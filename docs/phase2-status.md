@@ -6,9 +6,9 @@ Last updated: 2027-01-01
 
 | Item | Status |
 |---|---|
-| DV curriculum topics | **32**: the original 18 plus 14 Phase 2 additions (new lessons and advanced rewrites) across DV-100 → DV-300 |
-| Learning Hub total lessons | **98** across 17 domains |
-| New Phase 2 lessons | `systemverilog-processes-scheduling`, `randomization-advanced`, `sequence-arbitration-libraries`, `tlm-analysis-communication`, `uvm-reporting-callbacks`, `amba-apb-ahb-verification`, `amba-axi-verification`, `riscv-core-verification`, `constraints-advanced`, `power-assertion-verification`, `serial-protocol-verification`, `vip-architecture`, `coverage-closure-methodology`, `static-verification-lint-cdc-rdc` |
+| DV curriculum topics | **33**: the original 18 plus 15 Phase 2 additions (new lessons and advanced rewrites) across DV-100 → DV-300 |
+| Learning Hub total lessons | **99** across 17 domains |
+| New Phase 2 lessons | `systemverilog-processes-scheduling`, `randomization-advanced`, `sequence-arbitration-libraries`, `tlm-analysis-communication`, `uvm-reporting-callbacks`, `amba-apb-ahb-verification`, `amba-axi-verification`, `riscv-core-verification`, `constraints-advanced`, `power-assertion-verification`, `serial-protocol-verification`, `vip-architecture`, `coverage-closure-methodology`, `static-verification-lint-cdc-rdc`, `gate-level-sdf-timing-sim` |
 | `systemverilog-processes-scheduling` | Rewritten from scratch with accurate IEEE 1800 scheduling semantics (Preponed / Active / Inactive / NBA / Observed / Reactive / Postponed, delta cycles, race-free guidelines, `fork...join` variants, 3 labs, 8 interview Q&As). The earlier draft's invented "17 regions" content was discarded. |
 | `formal-verification` | Rewritten with engines, harness, convergence and mutation content (18,315 words, 55 min, quiz=5 labs=2 glossary=15 refs=5) |
 | `emulation` | Rewritten with build flow, co-emulation, debug and software bring-up (18,935 words, 55 min, quiz=5 labs=2 glossary=15 refs=5 prereqs=3) |
@@ -24,7 +24,7 @@ Last updated: 2027-01-01
 | Production E2E | 103-step suite updated to expect **32 topics / 98 lessons** and the full-page lesson view; passed 103/0/103 in production on 2027-01-01 (previous 31 topics / 97 lessons run also passed 103/0 on 2027-01-01) |
 | Question Bank UI | 12 DV questions (q1–q12) on `/question-bank` |
 | Question pool (not wired) | 67 JSON-array data files under `src/lib/question-bank-questions/design-verification/` (191 items) — **not imported anywhere and not audited**; contains factual errors (e.g. a non-existent "PENCODE" APB field) and must be rewritten/validated before being surfaced in the UI |
-| Academic metadata | **All 32 DV topics (24 lesson modules) have `TopicAcademicMeta`**: prerequisites, outcomes≥4, glossary≥9, quiz≥5 (3 MCQ + 1 true-false + 1 short), labs≥2 with rubric weights summing 100, examples≥1, references≥2, sources≥1, version, reviewStatus, lastReviewed, reviewers, tags. `node scripts/audit-depth.js` reports `TOTAL GAPS: 0`. |
+| Academic metadata | **All 33 DV topics (25 lesson modules) have `TopicAcademicMeta`**: prerequisites, outcomes≥4, glossary≥9, quiz≥5 (3 MCQ + 1 true-false + 1 short), labs≥2 with rubric weights summing 100, examples≥1, references≥2, sources≥1, version, reviewStatus, lastReviewed, reviewers, tags. `node scripts/audit-depth.js` reports `TOTAL GAPS: 0`. |
 
 ## Phase 1 schema + UI (done)
 
