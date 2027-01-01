@@ -739,10 +739,10 @@ A driver transfers items on every request. Build a callback that flips the data 
         { title: 'Accellera UVM 1.2 Class Reference and reference implementation', authors: ['Accellera Systems Initiative'], publisher: 'Accellera', year: 2014, url: 'https://www.accellera.org/downloads/standards/uvm', kind: 'standard' }
       ],
       sources: [
-        { url: 'https://raw.githubusercontent.com/accellera-official/uvm-core/main/src/base/uvm_report_object.svh', licence: 'Apache-2.0', accessed: '2026-12-27', usage: 'semantic reference for report API' },
-        { url: 'https://raw.githubusercontent.com/accellera-official/uvm-core/main/src/base/uvm_report_catcher.svh', licence: 'Apache-2.0', accessed: '2026-12-27', usage: 'semantic reference for catcher API' },
-        { url: 'https://raw.githubusercontent.com/accellera-official/uvm-core/main/src/base/uvm_report_server.svh', licence: 'Apache-2.0', accessed: '2026-12-27', usage: 'semantic reference for server and action behaviour' },
-        { url: 'https://raw.githubusercontent.com/accellera-official/uvm-core/main/src/base/uvm_globals.svh', licence: 'Apache-2.0', accessed: '2026-12-27', usage: 'semantic reference for verbosity and action names' }
+        { url: 'https://raw.githubusercontent.com/accellera-official/uvm-core/main/src/base/uvm_report_object.svh', licence: 'Apache-2.0', accessed: '2026-12-27', usage: 'paraphrase' },
+        { url: 'https://raw.githubusercontent.com/accellera-official/uvm-core/main/src/base/uvm_report_catcher.svh', licence: 'Apache-2.0', accessed: '2026-12-27', usage: 'paraphrase' },
+        { url: 'https://raw.githubusercontent.com/accellera-official/uvm-core/main/src/base/uvm_report_server.svh', licence: 'Apache-2.0', accessed: '2026-12-27', usage: 'paraphrase' },
+        { url: 'https://raw.githubusercontent.com/accellera-official/uvm-core/main/src/base/uvm_globals.svh', licence: 'Apache-2.0', accessed: '2026-12-27', usage: 'paraphrase' }
       ],
       version: '1.0',
       reviewStatus: 'in-review',

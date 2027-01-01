@@ -678,7 +678,7 @@ Two subscribers connect to one monitor: subscriber A stores every transaction in
       ],
       sources: [
         { url: 'https://www.accellera.org/downloads/standards/uvm', licence: 'Apache-2.0 reference implementation; cited and paraphrased only', accessed: '2026-12-27', usage: 'paraphrase' },
-        { url: 'https://raw.githubusercontent.com/accellera-official/uvm-core/main/src/tlm1/uvm_tlm_fifos.svh', licence: 'Apache-2.0', accessed: '2026-12-27', usage: 'reference for API semantics only' }
+        { url: 'https://raw.githubusercontent.com/accellera-official/uvm-core/main/src/tlm1/uvm_tlm_fifos.svh', licence: 'Apache-2.0', accessed: '2026-12-27', usage: 'paraphrase' }
       ],
       version: '1.0',
       reviewStatus: 'in-review',

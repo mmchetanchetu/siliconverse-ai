@@ -1,3 +1,5 @@
+import type { LearningTopic } from '../types';
+
 export const dvRandomizationAdvancedTopics: LearningTopic[] = [
   {
     slug: 'randomization-advanced',
